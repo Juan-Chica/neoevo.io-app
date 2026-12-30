@@ -71,3 +71,5 @@
 .monitor-website.monitor-polished :is(button,a,summary):hover{background:#153a4e;border-color:#78c9df;color:#fff;}
 .monitor-website.monitor-polished :is(button,a,summary):active{background:#1a4e66;border-color:#b1eff9;}
 .monitor-website.monitor-polished .monitor-primary-button:active{background:#1a4e66;border-color:#b1eff9;}
+.monitor-website.monitor-polished .monitor-booking-cta{display:flex;width:100%;justify-content:flex-start;text-align:left;gap:9px;margin:0 0 12px}
+.monitor-website.monitor-polished .monitor-booking-cta .monitor-ui-icon:last-child{margin-left:auto;width:16px;height:16px}

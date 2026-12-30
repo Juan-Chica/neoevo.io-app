@@ -1,0 +1,43 @@
+.monitor-website.monitor-polished .booking-panel{display:grid;gap:12px;padding:12px;border:1px solid #305365;border-radius:9px;background:linear-gradient(145deg,#102936,#0a1c29)}
+.monitor-website.monitor-polished .booking-panel h3{font-size:18px;margin:0;color:#edf6fa}
+.monitor-website.monitor-polished .booking-panel p{margin:0;line-height:1.45;font-size:14px}
+.monitor-website.monitor-polished .booking-panel .booking-note{color:#b2cbd9;font-size:13px}
+.monitor-website.monitor-polished .booking-panel .booking-error{color:#ffc8c8;background:#44262e;border:1px solid #a5616d;padding:9px;border-radius:6px}
+.booking-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.booking-steps span{padding:8px 6px;border-bottom:2px solid #365465;color:#9ab5c4}
+.booking-steps span[aria-current]{color:#e4faff;border-color:#8bd5e5;font-weight:700}
+.booking-field{display:grid;gap:5px;color:#dfedf4;font-size:14px;font-weight:600;min-width:0}
+.monitor-website.monitor-polished .booking-field :is(input,select,textarea){box-sizing:border-box;width:100%;min-height:42px;border-radius:6px;border:1px solid #52778a;background:#0b2130;color:#edf6fa;padding:9px;font:400 15px/1.4 Arial,sans-serif}
+.booking-field select{color-scheme:dark}
+.booking-field :is(input,select,textarea):focus-visible{outline:2px solid #b1eff9;outline-offset:1px}
+.booking-calendar{border:1px solid #305365;border-radius:7px;padding:8px;background:#0a1e2d}
+.booking-month{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#edf6fa;font-size:15px;margin-bottom:7px}
+.monitor-website.monitor-polished .booking-month button{font-size:24px;line-height:1;min-width:34px;min-height:34px;padding:3px}
+.booking-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;align-items:center;text-align:center}
+.booking-weekday{font-size:11px;font-weight:600;color:#a8c3d2;padding:3px 0}
+.monitor-website.monitor-polished .booking-days button{width:100%;min-width:0;min-height:31px;padding:3px 0;font-size:13px;border-radius:5px;color:#e1f6fa;background:#133b50;border-color:#39617a}
+.monitor-website.monitor-polished .booking-panel button[aria-pressed=true]{background:#17648a;border-color:#b1eff9;color:#fff;box-shadow:inset 0 0 0 1px #8bd5e5}
+.monitor-website.monitor-polished .booking-panel button:disabled{opacity:.48;cursor:not-allowed;background:#0a1a26;border-color:#294352;color:#a7bac5;box-shadow:none}
+.monitor-website.monitor-polished .booking-days button:disabled{border-color:transparent;background:transparent;opacity:.45;color:#9aadb7}
+.booking-calendar-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;font-size:10px;color:#a8c3d2;margin-top:8px}
+.booking-calendar-note span:first-child{display:flex;gap:4px;align-items:center}
+.booking-calendar-note i{display:inline-block;width:8px;height:8px;background:#275a73;border-radius:2px}
+.booking-times{display:grid;gap:7px}
+.booking-time-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:5px}
+.monitor-website.monitor-polished .booking-time-grid button{min-height:37px;padding:6px 4px;font-size:13px;white-space:nowrap}
+.booking-summary{display:grid;gap:5px;border:1px solid #3c6377;background:#0a2130;padding:10px;border-radius:7px;color:#cce3ee;font-size:14px}
+.booking-summary strong{color:#edfaff}
+.booking-summary button{justify-self:start;margin-top:4px}
+.booking-details{display:grid;gap:11px}
+.booking-next{width:100%;justify-content:space-between!important}
+.booking-result-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#17495c;color:#9de2ef;border:1px solid #78bed4}
+.booking-result-icon .monitor-ui-icon{width:24px!important;height:24px!important}
+@media(max-width:700px){
+ .monitor-website.monitor-polished .booking-panel{padding:8px;gap:10px}
+ .booking-days{gap:2px}
+ .booking-calendar{padding:5px}
+ .monitor-website.monitor-polished .booking-days button{min-height:33px}
+ .booking-month strong{font-size:13px}
+ .booking-steps span{font-size:11px;padding:6px 3px}
+ .booking-calendar-note{font-size:10px}
+}
