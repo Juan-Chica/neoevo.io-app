@@ -53,8 +53,13 @@
  .office-tour-controls .office-tour-explore{white-space:normal}
 }
 @media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
- .office-experience[data-render-mode="3d"][data-tour-active="true"]{--office-compact-dock:calc(126px + max(4px,env(safe-area-inset-bottom)))}
+ .office-experience[data-render-mode="3d"][data-tour-active="true"]{--office-compact-dock:calc(146px + max(4px,env(safe-area-inset-bottom)))}
  .office-experience[data-render-mode="3d"]>.office-header>.office-header-brand{display:flex;flex-flow:row nowrap;align-items:center;gap:7px}
+ .office-welcome-content{padding:19px 24px;gap:10px}
+ .office-welcome h2{font-size:30px}
+ .office-welcome-brand img{height:36px;width:36px}
+ .office-welcome #office-welcome-description{font-size:13px;line-height:1.4}
+ .office-welcome .office-tour-primary,.office-welcome .office-tour-secondary{min-height:42px;font-size:13px}
  .office-header .office-header-brand h1{font-size:13px}
  .office-header .office-tour-launch{min-height:36px;padding:5px 7px;font-size:11px}
  .office-tour-panel{bottom:max(4px,env(safe-area-inset-bottom));padding:7px 10px;gap:5px;width:min(700px,calc(100% - 24px))}
