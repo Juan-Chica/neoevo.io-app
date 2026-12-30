@@ -81,6 +81,12 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   select(id);
  },[select,view]);
  const openPhone=()=>go('phone');
+ const openBooking=()=>{
+  setShelfDestination(null);
+  pendingShelfFocus.current=null;
+  updateSession('center',{section:'Booking',scroll:{...sessions.center.scroll,Booking:0}});
+  select('center');
+ };
  const callNeoEvo=()=>{window.location.href=contactLinks.call;};
  const openShelf=()=>{
   setShelfVisited(true);
@@ -131,7 +137,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
       onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone and Explore shelf buttons for keyboard access.');}}>
      <OfficeContextLifetime onUnavailable={unavailable} />
      <color attach="background" args={['#05070A']} />
-     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
+     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} onReduce={reduceQuality} />
      <CinematicCamera view={view} reducedMotion={reduced} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}

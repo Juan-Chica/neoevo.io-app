@@ -6,7 +6,6 @@ const primary = [
   {key:'email',icon:'email',name:'Email',hint:'Write here in the office'},
 ];
 const additional = [
-  {key:'booking',name:'Book consultation'},
   {key:'whatsapp',name:'WhatsApp'},
   {key:'messenger',name:'Messenger'},
   {key:'instagram',name:'Instagram'},
