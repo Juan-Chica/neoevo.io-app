@@ -26,7 +26,7 @@ export default function ShowroomGallery({width,height,project,onSelect,onBooking
     <header className="showroom-header">
       <div className="showroom-brand"><img src="/favicon.png" width="24" height="24" alt=""/><span>NeoEvo</span></div>
       {selected?<button type="button" onClick={back} className="showroom-quiet">← All projects</button>:<span className="showroom-category">Portfolio</span>}
-      <button type="button" className="showroom-book" aria-label="Book consultation" onClick={onBooking}><MonitorIcon name="calendar"/><span>{width<560?'Book':'Book consultation'}</span></button>
+      <button type="button" className="showroom-book" aria-label="Book consultation" onClick={event=>{event.preventDefault();event.stopPropagation();onBooking();}}><MonitorIcon name="calendar"/><span>{width<560?'Book':'Book consultation'}</span></button>
     </header>
     <div ref={content} className="showroom-scroll" tabIndex={0} aria-label="Portfolio content">
       {!selected?<>
@@ -46,10 +46,10 @@ export default function ShowroomGallery({width,height,project,onSelect,onBooking
           <h2 ref={title} tabIndex={-1}>{selected.title}</h2>
           <p>{selected.description}</p>
           <ul aria-label="Project features">{selected.services.map(feature=><li key={feature}>{feature}</li>)}</ul>
-          <a className="showroom-live" href={selected.url} target="_blank" rel="noopener noreferrer">
-            {selected.linkLabel}<MonitorIcon name="external"/><small>Opens in a new tab</small>
+          <a className="showroom-website" href={selected.url} target="_blank" rel="noopener noreferrer" aria-label={`View website — ${selected.title} (opens in a new tab)`}>
+            View website <MonitorIcon name="external"/>
           </a>
-          <button type="button" className="showroom-book showroom-cta" onClick={onBooking}>Book a consultation <MonitorIcon name="arrow"/></button>
+          <small className="showroom-website-note">Opens in a new tab</small>
         </div>
       </article>}
     </div>
