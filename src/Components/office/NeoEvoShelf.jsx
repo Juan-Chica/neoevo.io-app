@@ -31,6 +31,12 @@ export default function NeoEvoShelf({
       }}
     >
       <primitive object={scene} />
+      {/* Cabinet-wide interaction surface: spans the measured desktop/mobile GLB.
+          Keep behind the individual shelf targets at z=.15. */}
+      <mesh name="Shelf cabinet hit area" position={[0, -.015, .143]}>
+        <planeGeometry args={[.866, 1.836]} />
+        <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
+      </mesh>
       {objects && <Suspense fallback={null}><ShelfProps {...objects} /></Suspense>}
     </group>
   );

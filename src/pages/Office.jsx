@@ -4,6 +4,7 @@ import OfficeDestinationLinks from '../Components/office/OfficeDestinationLinks'
 import OfficePortalEntry from '../Components/office/OfficePortalEntry';
 import { AccessibleOfficeWork } from '../Components/office/ProjectSpotlight';
 import ShelfExplorer, { AccessibleShelf } from '../Components/office/ShelfExplorer';
+import { contactLinks } from '../Components/public/publicContent';
 import { SHELF_ITEMS } from '../Components/office/shelfItems';
 import CinematicCamera from '../Components/office/CinematicCamera';
 import { officeProfile, clearOfficeProfile, officeAssetUrls, DRACO_PATH } from '../Components/office/officeAssets';
@@ -79,6 +80,8 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   pendingShelfFocus.current=null;
   select(id);
  },[select,view]);
+ const openPhone=()=>go('phone');
+ const callNeoEvo=()=>{window.location.href=contactLinks.call;};
  const openShelf=()=>{
   setShelfVisited(true);
   go('shelf');
@@ -125,10 +128,10 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   {use3D&&<OfficeBoundary onUnavailable={unavailable}>
    <div className="office-canvas">
     <Canvas shadows frameloop={benchmark||moving?"always":"demand"} dpr={dpr} camera={{position:VIEWS.overview.position,fov:VIEWS.overview.fov,near:.05,far:60}} gl={{antialias:true,toneMappingExposure:1.3}}
-      onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation and Explore shelf buttons for keyboard access.');}}>
+      onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone and Explore shelf buttons for keyboard access.');}}>
      <OfficeContextLifetime onUnavailable={unavailable} />
      <color attach="background" args={['#05070A']} />
-     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
+     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} onReduce={reduceQuality} />
      <CinematicCamera view={view} reducedMotion={reduced} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}
@@ -143,11 +146,13 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
    <nav ref={nav} className="office-monitor-nav" aria-label="Office monitor navigation" onKeyDown={navKey}>
     {MONITORS.map((m,i)=><button key={m.id} aria-label={m.title+" monitor"} aria-keyshortcuts={String(i+1)} aria-pressed={view===m.id} onClick={()=>go(m.id)} onFocus={()=>setFocus(m.id)} onBlur={()=>setFocus(null)} onPointerEnter={()=>setHover(m.id)} onPointerLeave={()=>setHover(null)}><span className="office-key">{i+1}</span>{m.title}</button>)}
    </nav>
-   <div className="office-selection" aria-live="polite" aria-atomic="true"><strong>{selected?.title||(view==='shelf'?'Interactive shelf':'Office overview')}</strong><p>{selected?.description||(view==='shelf'?'Choose a shelf object to learn more.':'Choose a monitor to explore. Use 1–3, Tab and Enter; Escape returns to overview.')}</p></div>
+   <div className="office-selection" aria-live="polite" aria-atomic="true"><strong>{selected?.title||(view==='shelf'?'Interactive shelf':view==='phone'?'NeoEvo phone':'Office overview')}</strong><p>{selected?.description||(view==='shelf'?'Choose a shelf object to learn more.':view==='phone'?'Select Call NeoEvo to open your phone app.':'Choose a monitor to explore. Use 1–3, Tab and Enter; Escape returns to overview.')}</p></div>
    {!use3D&&<nav className="office-destinations" aria-label="NeoEvo destinations"><OfficeDestinationLinks /></nav>}
    {!use3D&&<><OfficePortalEntry/><AccessibleOfficeWork/><AccessibleShelf/></>}
    {shelfReady&&<ShelfExplorer selected={shelfItem} onSelect={setShelfItem} onOpen={launchFromShelf} controlsRef={shelfControls}/>}
    <div className="office-shelf-navigation">
+    {use3D&&view!=='phone'&&<button type="button" onClick={openPhone}>Phone</button>}
+    {use3D&&view==='phone'&&<a className="office-call-link" href={contactLinks.call}>Call NeoEvo</a>}
     {use3D&&activeDestination&&<button type="button" onClick={backToShelf}>Back to shelf</button>}
     {use3D&&!activeDestination&&view!=='shelf'&&<button type="button" onClick={openShelfFromControls}>Explore shelf</button>}
     <button type="button" ref={overviewButton} className="office-overview" aria-keyshortcuts="Escape Home" onClick={reset}>Return to overview</button>

@@ -22,7 +22,7 @@ function revealLabeledField(event){
 }
 const sections=[{name:'Home',icon:'home'},{name:'Services',icon:'services'},{name:'Work',icon:'work'},{name:'About',icon:'about'},{name:'Contact',icon:'contact'}];
 const categoryIcons=['web','systems','automation'];
-export default function MonitorWebsite({updateSession,monitor,session,width}){
+export default function MonitorWebsite({updateSession,monitor,session,width,onPhoneClick}){
  const shortcut=session.shelfDestination;
  const [section,setSection]=useState(shortcut?.section??session.section);
  const [shortcutProject,setShortcutProject]=useState(shortcut?.project??session.project);
@@ -51,7 +51,7 @@ export default function MonitorWebsite({updateSession,monitor,session,width}){
      {section==='Work'&&<ProjectSpotlight selected={shortcut?shortcutProject:session.project} onSelect={shortcut?setShortcutProject:project=>updateSession({project})}/>}
      {section==='About'&&<article className="monitor-premium-card monitor-about-card"><span className="monitor-card-kicker">NeoEvo</span><h3>Digital Systems for Growing Businesses</h3><p>{corporateAbout}</p><button className="monitor-primary-button" onClick={()=>select('Contact')}><MonitorIcon name="contact"/>Contact NeoEvo<MonitorIcon name="arrow"/></button></article>}
      {section==='Contact'&&<>
-      <MonitorContactActions/>
+      <MonitorContactActions onCall={onPhoneClick} onEmail={()=>{content.current?.querySelector('#monitor-'+monitor.id+'-name')?.focus();}}/>
       <div className="monitor-form-heading"><MonitorIcon name="contact"/><h3>Send a request</h3></div>
       <ContactForm idPrefix={'monitor-'+monitor.id} embedded showActions={false} draft={session.draft} onDraftChange={patch=>{updateSession({draft:{...session.draft,...patch}});}} onDraftReset={()=>{updateSession({draft:{}});}}/>
       <MonitorContactActions more expanded={session.contactLinksOpen || false} onExpandedChange={open=>updateSession({contactLinksOpen:open})}/>

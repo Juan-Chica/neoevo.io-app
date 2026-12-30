@@ -2,26 +2,29 @@ import {useRef,useState} from 'react';
 import emailjs from '@emailjs/browser';
 import {contactLinks} from './publicContent';
 export default function ContactForm({draft,onDraftChange,idPrefix='contact',embedded=false,onDraftReset,showActions=true}){
- const formRef=useRef(null);const [fieldErrors,setFieldErrors]=useState({});const [success,setSuccess]=useState(false);const [loading,setLoading]=useState(false);
+ const formRef=useRef(null);const [fieldErrors,setFieldErrors]=useState({});const [success,setSuccess]=useState(false);const [loading,setLoading]=useState(false);const [submitError,setSubmitError]=useState('');
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = formRef.current;
+    if (!form || loading) return;
     setLoading(true);
     setSuccess(false);
+    setSubmitError('');
 
     try {
       await emailjs.sendForm(
         "service_p24wmf8",
         "template_fqxlctt",
-        formRef.current,
+        form,
         "GVcbG8IKCsgussbRL",
       );
 
       setSuccess(true);
-      formRef.current.reset();
+      form.reset();
       onDraftReset?.();
     } catch (error) {
       console.error("EmailJS FULL ERROR:", error);
-      alert("Something went wrong. Please try again.");
+      setSubmitError('Something went wrong. Your message has not been sent. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -32,7 +35,7 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
                 className="contact-form grid gap-5" onChange={e=>onDraftChange?.({[e.target.name]:e.target.value})}
                 onInvalid={e => {
                   const field = e.target;
-                  const messages = {name: 'Enter your name.', email: 'Enter your business email.', message: 'Tell us about your business and what you want to build.'};
+                  const messages = {name: 'Enter your name.', email: 'Enter a valid business email.', message: 'Tell us about your business and what you want to build.'};
                   setFieldErrors(errors => ({...errors, [field.name]: messages[field.name] || field.validationMessage}));
                 }}
                 onInput={e => {
@@ -43,7 +46,7 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
               >
                 <div className="contact-field">
                   <label htmlFor={`${idPrefix}-name`}>Your name <span>(required)</span></label>
-                  <input id={`${idPrefix}-name`} name="name" defaultValue={draft?.name || ""} required
+                  <input id={`${idPrefix}-name`} name="name" autoComplete="name" defaultValue={draft?.name || ""} required
                     placeholder="Your name"
                     aria-invalid={fieldErrors.name ? true : undefined}
                     aria-describedby={fieldErrors.name ? `${idPrefix}-name-error` : undefined}
@@ -54,7 +57,7 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
 
                 <div className="contact-field">
                   <label htmlFor={`${idPrefix}-email`}>Business email <span>(required)</span></label>
-                  <input id={`${idPrefix}-email`} name="email" defaultValue={draft?.email || ""} required
+                  <input id={`${idPrefix}-email`} name="email" type="email" autoComplete="email" defaultValue={draft?.email || ""} required
                     placeholder="Business email"
                     aria-invalid={fieldErrors.email ? true : undefined}
                     aria-describedby={fieldErrors.email ? `${idPrefix}-email-error` : undefined}
@@ -75,7 +78,7 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
                 </div>
 
                 <button
-                  type="submit"
+                  type="submit" disabled={loading} aria-busy={loading}
                   className="rounded-2xl bg-[#0A84FF] px-6 py-3 font-semibold text-white shadow-lg shadow-[#0A84FF]/25 transition hover:scale-[1.02] hover:opacity-90"
                 >
                   {loading ? "Sending..." : "Submit Request"}
@@ -143,8 +146,10 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
 
                 </>}
 
+                {submitError && <p role="alert" className="contact-error">{submitError}</p>}
+
                 {success && (
-                  <p className="text-center text-sm text-[#0A84FF]">
+                  <p role="status" className="text-center text-sm text-[#0A84FF]">
                     Request sent successfully 🚀
                   </p>
                 )}
