@@ -29,6 +29,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
  const updateSession=useCallback((id,patch)=>setSessions(all=>({...all,[id]:{...all[id],...patch}})),[]);
  const [view,setView]=useState('overview');const [moving,setMoving]=useState(false);
  const [shelfVisited,setShelfVisited]=useState(false);
+ const [showroomProject,setShowroomProject]=useState(null);
  const [shelfItem,setShelfItem]=useState(null);
  const [shelfDestination,setShelfDestination]=useState(null);
  const shelfControls=useRef(null),pendingShelfFocus=useRef(null);
@@ -81,6 +82,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   select(id);
  },[select,view]);
  const openPhone=()=>go('phone');
+ const openShowroom=()=>go('showroom');
  const openBooking=()=>{
   setShelfDestination(null);
   pendingShelfFocus.current=null;
@@ -124,9 +126,10 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
  };
  useEffect(()=>{
   const key=e=>{
-   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.monitor-content,input,textarea,select,[contenteditable="true"]'))return;
+   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('.monitor-content,.showroom-content,input,textarea,select,[contenteditable="true"]'))return;
    if(e.key==='Escape'||e.key==='Home'){e.preventDefault();reset();}
    if(['1','2','3'].includes(e.key)){e.preventDefault();go(MONITORS[Number(e.key)-1].id);}
+   if(e.key==='4'){e.preventDefault();go('showroom');}
   };window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
  },[go,reset]);
  const navKey=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const buttons=[...nav.current.querySelectorAll('button')];const i=buttons.indexOf(e.target);buttons[(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length].focus({preventScroll:true});};
@@ -134,10 +137,10 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   {use3D&&<OfficeBoundary onUnavailable={unavailable}>
    <div className="office-canvas">
     <Canvas shadows frameloop={benchmark||moving?"always":"demand"} dpr={dpr} camera={{position:VIEWS.overview.position,fov:VIEWS.overview.fov,near:.05,far:60}} gl={{antialias:true,toneMappingExposure:1.3}}
-      onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone and Explore shelf buttons for keyboard access.');}}>
+      onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone, Showroom and Explore shelf buttons for keyboard access.');}}>
      <OfficeContextLifetime onUnavailable={unavailable} />
      <color attach="background" args={['#05070A']} />
-     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
+     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onShowroomClick={openShowroom} showroom={{active:view==='showroom',ready:!moving,project:showroomProject,onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} onReduce={reduceQuality} />
      <CinematicCamera view={view} reducedMotion={reduced} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}
@@ -152,12 +155,13 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
    <nav ref={nav} className="office-monitor-nav" aria-label="Office monitor navigation" onKeyDown={navKey}>
     {MONITORS.map((m,i)=><button key={m.id} aria-label={m.title+" monitor"} aria-keyshortcuts={String(i+1)} aria-pressed={view===m.id} onClick={()=>go(m.id)} onFocus={()=>setFocus(m.id)} onBlur={()=>setFocus(null)} onPointerEnter={()=>setHover(m.id)} onPointerLeave={()=>setHover(null)}><span className="office-key">{i+1}</span>{m.title}</button>)}
    </nav>
-   <div className="office-selection" aria-live="polite" aria-atomic="true"><strong>{selected?.title||(view==='shelf'?'Interactive shelf':view==='phone'?'NeoEvo phone':'Office overview')}</strong><p>{selected?.description||(view==='shelf'?'Choose a shelf object to learn more.':view==='phone'?'Select Call NeoEvo to open your phone app.':'Choose a monitor to explore. Use 1–3, Tab and Enter; Escape returns to overview.')}</p></div>
+   <div className="office-selection" aria-live="polite" aria-atomic="true"><strong>{selected?.title||(view==='shelf'?'Interactive shelf':view==='phone'?'NeoEvo phone':view==='showroom'?'Lounge portfolio':'Office overview')}</strong><p>{selected?.description||(view==='shelf'?'Choose a shelf object to learn more.':view==='phone'?'Select Call NeoEvo to open your phone app.':view==='showroom'?'Select a project on the display to explore our work.':'Choose a monitor or the showroom. Use 1–3 for monitors, 4 for the showroom; Escape returns to overview.')}</p></div>
    {!use3D&&<nav className="office-destinations" aria-label="NeoEvo destinations"><OfficeDestinationLinks /></nav>}
    {!use3D&&<><OfficePortalEntry/><AccessibleOfficeWork/><AccessibleShelf/></>}
    {shelfReady&&<ShelfExplorer selected={shelfItem} onSelect={setShelfItem} onOpen={launchFromShelf} controlsRef={shelfControls}/>}
    <div className="office-shelf-navigation">
     {use3D&&view!=='phone'&&<button type="button" onClick={openPhone}>Phone</button>}
+    {use3D&&<button type="button" aria-label="Portfolio showroom" aria-keyshortcuts="4" aria-pressed={view==='showroom'} onClick={openShowroom}>Showroom</button>}
     {use3D&&view==='phone'&&<a className="office-call-link" href={contactLinks.call}>Call NeoEvo</a>}
     {use3D&&activeDestination&&<button type="button" onClick={backToShelf}>Back to shelf</button>}
     {use3D&&!activeDestination&&view!=='shelf'&&<button type="button" onClick={openShelfFromControls}>Explore shelf</button>}
