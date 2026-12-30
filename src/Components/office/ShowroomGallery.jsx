@@ -3,14 +3,14 @@ import { portfolioProjects } from './portfolioProjects';
 import MonitorIcon from './MonitorIcon';
 import './ShowroomGallery.css';
 
-export default function ShowroomGallery({width,height,project,onSelect,onBooking,onExit}) {
+export default function ShowroomGallery({width,height,project,preview,onSelect,onBooking,onExit}) {
   const selected = portfolioProjects.find(item => item.id === project);
   const content = useRef(null);
   const title = useRef(null);
   useEffect(() => {
     content.current?.scrollTo({top:0,behavior:'instant'});
-    title.current?.focus({preventScroll:true});
-  }, [project]);
+    if(!preview)title.current?.focus({preventScroll:true});
+  }, [project,preview]);
   const back = () => onSelect(null);
   return <section className="showroom-content" aria-label="Lounge portfolio display"
       data-layout={width<560?'compact':'wide'} style={{width,height}}

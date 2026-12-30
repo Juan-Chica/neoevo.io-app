@@ -52,16 +52,17 @@ function screenTexture(mode) {
   return texture;
 }
 
-export default function OfficePhone({ active, ready, onSelect, onCall }) {
+export default function OfficePhone({ active, preview, ready, onSelect, onCall }) {
   const [hovered, setHovered] = useState(false);
   useCursor(hovered);
   const textures = useMemo(() => ({
     idle: screenTexture('idle'),
     hover: screenTexture('hover'),
     active: screenTexture('active'),
+    preview: screenTexture('preview'),
   }), []);
   useEffect(() => () => Object.values(textures).forEach(texture => texture.dispose()), [textures]);
-  const mode = active ? 'active' : hovered ? 'hover' : 'idle';
+  const mode = preview ? 'preview' : active ? 'active' : hovered ? 'hover' : 'idle';
 
   return (
     <group name="NeoEvo contact phone" position={PHONE_LOCAL_POSITION}
@@ -69,6 +70,7 @@ export default function OfficePhone({ active, ready, onSelect, onCall }) {
       onPointerOut={() => setHovered(false)}
       onClick={event => {
         event.stopPropagation();
+        if (preview) return;
         if (active && ready) onCall();
         else if (!active) onSelect();
       }}>

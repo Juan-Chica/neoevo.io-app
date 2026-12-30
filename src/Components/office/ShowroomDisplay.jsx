@@ -63,7 +63,7 @@ function createDisplayTexture() {
   return { texture, draw };
 }
 
-export default function ShowroomDisplay({ active, ready, project, onOpen, onSelect, onBooking, onExit, portal }) {
+export default function ShowroomDisplay({ active, ready, project, preview, onOpen, onSelect, onBooking, onExit, portal }) {
   const [hovered, setHovered] = useState(false);
   const { size, invalidate } = useThree();
   useCursor(hovered && !active);
@@ -125,7 +125,7 @@ export default function ShowroomDisplay({ active, ready, project, onOpen, onSele
       distanceFactor={SHOWROOM.width * 400 / logicalWidth}
       position={[0,0,SHOWROOM.htmlSurface]}
       style={{width:logicalWidth,height:logicalHeight,pointerEvents:'auto'}}>
-      <ShowroomGallery width={logicalWidth} height={logicalHeight} project={project} onSelect={onSelect} onBooking={onBooking} onExit={onExit}/>
+      <ShowroomGallery key={preview?'tour':'interactive'} preview={preview} width={logicalWidth} height={logicalHeight} project={project} onSelect={onSelect} onBooking={onBooking} onExit={onExit}/>
     </Html>}
   </group>;
 }
