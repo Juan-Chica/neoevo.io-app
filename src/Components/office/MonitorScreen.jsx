@@ -5,7 +5,7 @@ import MonitorWebsite from './MonitorWebsite';
 import {useThree} from '@react-three/fiber';
 import './MonitorScreen.css';
 
-export default function MonitorScreen({updateSession,session,interactionReady,monitor,active,highlighted,onSelect,onHover,portal,onPhoneClick,onBookingClick,onShowroomClick}) {
+export default function MonitorScreen({updateSession,session,interactionReady,monitor,active,highlighted,onSelect,onHover,portal,onPhoneClick,onBookingClick,onDashboardClick,onAutomationClick,onShowroomClick}) {
  const {size,scene}=useThree();
  const logicalWidth=Math.min(760,Math.max(300,size.width<700?size.width-40:600));
  // Fixed focus positions are validated clear of furniture. During camera travel HTML is absent.
@@ -35,7 +35,7 @@ export default function MonitorScreen({updateSession,session,interactionReady,mo
     <planeGeometry args={[w,h]} /><meshBasicMaterial color={active?'#c4f4ff':highlighted?'#77d9ef':'#273d4a'} toneMapped={false} />
   </mesh>)}
   {active&&interactionReady&&<Html portal={portal} transform wrapperClass="neoevo-monitor-portal" distanceFactor={600/logicalWidth} occlude={occluders} position={[0,0,.025]} style={{width:logicalWidth,height:logicalWidth*.92/1.5,pointerEvents:'auto'}}>
-    <MonitorWebsite updateSession={patch=>updateSession(monitor.id,patch)} monitor={monitor} session={session} width={logicalWidth} onPhoneClick={onPhoneClick} onBookingClick={onBookingClick} onShowroomClick={onShowroomClick}/>
+    <MonitorWebsite updateSession={patch=>updateSession(monitor.id,patch)} monitor={monitor} session={session} width={logicalWidth} onPhoneClick={onPhoneClick} onBookingClick={onBookingClick} onDashboardClick={onDashboardClick} onAutomationClick={onAutomationClick} onShowroomClick={onShowroomClick}/>
   </Html>}
  </group>;
 }

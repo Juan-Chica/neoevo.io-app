@@ -7,7 +7,7 @@ import NeoEvoShelf from "./NeoEvoShelf";
 import FuturisticLights from "./FuturisticLights";
 import LargePlant from "./LargePlant";
 
-export default function OfficeScene({ updateSession, sessions, interactionReady, onDeskClick, onMonitorClick, onShelfClick, shelfObjects, selectedMonitor, highlightedMonitor, onMonitorHover, htmlPortal, onReady, onPhoneClick, onPhoneCall, phoneActive, onBookingClick, showroom, onShowroomClick }) {
+export default function OfficeScene({ updateSession, sessions, interactionReady, onDeskClick, onMonitorClick, onShelfClick, shelfObjects, selectedMonitor, highlightedMonitor, onMonitorHover, htmlPortal, onReady, onPhoneClick, onPhoneCall, phoneActive, onBookingClick, onDashboardClick, onAutomationClick, showroom, onShowroomClick }) {
   useEffect(()=>{onReady?.();},[onReady]);
   return (
     <>
@@ -42,6 +42,8 @@ export default function OfficeScene({ updateSession, sessions, interactionReady,
         onPhoneCall={onPhoneCall}
         phoneActive={phoneActive}
         onBookingClick={onBookingClick}
+        onDashboardClick={onDashboardClick}
+        onAutomationClick={onAutomationClick}
         onShowroomClick={onShowroomClick}
       />
     </>

@@ -66,3 +66,6 @@
 .automation-demo[data-compact="true"][data-phase="idle"] .automation-chat{padding:0;border:0;background:none}
 .automation-demo[data-compact="true"][data-phase="idle"] .automation-chat>.automation-panel-heading,.automation-demo[data-compact="true"][data-phase="idle"] .automation-chat-log{display:none}
 .automation-demo[data-compact="true"][data-phase="idle"] .automation-choices{margin-bottom:6px;gap:4px}
+.monitor-website.monitor-polished .automation-dashboard-link{display:flex;width:100%;justify-content:space-between;gap:5px;margin:8px 0 0;min-height:36px;font-size:12px;padding:6px;border-color:#66bcae;background:#154b50;text-align:left}
+.monitor-website .automation-dashboard-link .monitor-ui-icon{width:15px;height:15px}
+.automation-demo[data-compact="true"] .automation-dashboard-link{min-height:44px}
