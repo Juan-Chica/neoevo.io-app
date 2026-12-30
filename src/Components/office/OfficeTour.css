@@ -1,0 +1,76 @@
+/* The real 3D scene remains the welcome's background. No extra 3D assets or images. */
+.office-welcome{position:fixed;inset:0;margin:auto;height:fit-content;width:min(480px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;border:1px solid #45788b;border-radius:19px;padding:0;color:#eff9fc;background:linear-gradient(148deg,#102d40f7,#091720fa 70%);box-shadow:0 28px 80px #000b;font-family:Arial,Helvetica,sans-serif}
+.office-welcome::backdrop{background:radial-gradient(ellipse at center,#02090e36,#02070cbd)}
+.office-welcome-content{display:grid;gap:15px;padding:30px 32px}
+.office-welcome-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;color:#f0faff}
+.office-welcome-brand img{width:44px;height:44px;object-fit:contain;border-radius:9px;border:1px solid #7fc5d855;background:#102435}
+.office-welcome h2{font-size:clamp(27px,5vw,38px);line-height:1.1;letter-spacing:-.035em;margin:0;font-weight:700;color:#f2f9ff;outline:none}
+.office-welcome #office-welcome-description{font-size:15px;line-height:1.55;color:#c5dce6;margin:0}
+.office-welcome-actions{display:grid;gap:9px;margin-top:3px}
+.office-tour-primary,.office-tour-secondary,.office-tour-exit,.office-tour-launch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 13px;border:1px solid #557d90;border-radius:8px;background:#102a39;color:#eaf8fd;cursor:pointer;font:600 13px/1.25 Arial,Helvetica,sans-serif;text-decoration:none;touch-action:manipulation}
+.office-tour-primary{background:#086cab;border-color:#79cae9;color:#fff;box-shadow:0 5px 16px #0a84ff25}
+.office-tour-primary:hover:not(:disabled){background:#117fbc;border-color:#b4eaff}
+.office-tour-secondary:hover:not(:disabled),.office-tour-exit:hover,.office-tour-launch:hover:not(:disabled){background:#16465d;border-color:#94d6e8}
+.office-tour-primary:disabled,.office-tour-secondary:disabled,.office-tour-launch:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.office-welcome .office-tour-primary,.office-welcome .office-tour-secondary{min-height:48px;font-size:14px;width:100%}
+.office-welcome .office-tour-primary{justify-content:space-between;padding:11px 16px}
+.office-welcome .office-welcome-note{font-size:12px;color:#a6c3d0;margin:0;text-align:center}
+.office-welcome :is(button,a):focus-visible,.office-tour-panel button:focus-visible,.office-tour-launch:focus-visible{outline:3px solid #b1eff9;outline-offset:3px}
+.office-tour-primary .monitor-ui-icon,.office-tour-launch .monitor-ui-icon{width:17px;height:17px;flex:none}
+.office-header>.office-header-brand{display:flex;align-items:center;gap:12px;pointer-events:none}
+.office-header .office-tour-launch{pointer-events:auto;flex:none;min-height:38px;padding:8px 10px;font-size:12px;background:#0b2130ed;border-color:#54889e}
+.office-tour-shield{position:absolute;inset:0;z-index:10;background:transparent;pointer-events:auto}
+.office-tour-panel{position:absolute;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);width:min(700px,calc(100% - 32px));color:#e5f4fa;background:linear-gradient(145deg,#102937f7,#081722fc);border:1px solid #416d80;border-radius:14px;box-shadow:0 12px 40px #0007;padding:12px 16px;display:grid;gap:10px}
+.office-tour-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.office-tour-progress{display:grid;gap:5px;flex:1;min-width:0;max-width:240px;font-size:12px;line-height:1.15;color:#a7dce8;font-weight:600}
+.office-tour-track{display:flex;gap:4px;height:4px;max-width:190px}
+.office-tour-track i{flex:1;border-radius:4px;background:#34515f}
+.office-tour-track i[data-reached="true"]{background:#5cb2cb}
+.office-tour-track i[data-current="true"]{background:#b4eff9}
+.office-tour-exit{min-height:32px;padding:5px 8px;background:transparent;border-color:#436477;font-size:12px;flex-shrink:0}
+.office-tour-exit span{font-size:17px;line-height:1}
+.office-tour-story{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.office-tour-symbol{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:8px;color:#9de2ef;border:1px solid #4e879b;background:#123d50}
+.office-tour-panel h2{font-size:20px;font-weight:650;line-height:1.15;color:#f0faff;margin:0 0 4px;outline:none}
+.office-tour-story p{font-size:13px;line-height:1.4;color:#c2d8e1;margin:0;overflow-wrap:anywhere}
+.office-tour-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}
+.office-tour-state{font-size:11px;color:#a7c5d2;margin-right:auto;min-width:100px}
+.office-tour-controls button{min-height:40px;font-size:12px;white-space:nowrap}
+.office-tour-controls .office-tour-next{min-width:98px;justify-content:space-between}
+@media(max-width:680px){
+ .office-welcome-content{padding:24px;gap:13px}
+ .office-header>.office-header-brand{flex-direction:column;align-items:flex-start;gap:2px}
+ .office-header .office-tour-launch{min-height:40px;padding:7px 9px}
+ .office-tour-panel{padding:10px 12px;gap:8px;bottom:12px}
+ .office-tour-panel h2{font-size:18px}
+ .office-tour-story p{font-size:12px;line-height:1.3}
+ .office-tour-symbol{width:30px;height:30px}
+ .office-tour-symbol .monitor-ui-icon{width:17px;height:17px}
+ .office-tour-controls{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);gap:5px}
+ .office-tour-state{grid-column:1 / -1;min-width:0;font-size:11px}
+ .office-tour-controls button{padding:7px 8px;min-height:44px;font-size:12px;min-width:0}
+ .office-tour-controls .office-tour-next{min-width:0;justify-content:center}
+ .office-tour-controls .office-tour-explore{white-space:normal}
+}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .office-experience[data-render-mode="3d"][data-tour-active="true"]{--office-compact-dock:calc(146px + max(4px,env(safe-area-inset-bottom)))}
+ .office-experience[data-render-mode="3d"]>.office-header>.office-header-brand{display:flex;flex-flow:row nowrap;align-items:center;gap:7px}
+ .office-welcome-content{padding:19px 24px;gap:10px}
+ .office-welcome h2{font-size:30px}
+ .office-welcome-brand img{height:36px;width:36px}
+ .office-welcome #office-welcome-description{font-size:13px;line-height:1.4}
+ .office-welcome .office-tour-primary,.office-welcome .office-tour-secondary{min-height:42px;font-size:13px}
+ .office-header .office-header-brand h1{font-size:13px}
+ .office-header .office-tour-launch{min-height:36px;padding:5px 7px;font-size:11px}
+ .office-tour-panel{bottom:max(4px,env(safe-area-inset-bottom));padding:7px 10px;gap:5px;width:min(700px,calc(100% - 24px))}
+ .office-tour-heading{gap:8px}
+ .office-tour-progress{gap:3px;font-size:11px}
+ .office-tour-exit{min-height:26px;padding:3px 6px}
+ .office-tour-story{gap:6px}
+ .office-tour-symbol{width:24px;height:24px;border-radius:5px}
+ .office-tour-panel h2{font-size:14px;margin-bottom:2px}
+ .office-tour-story p{font-size:11px;line-height:1.25}
+ .office-tour-controls{display:flex;gap:5px}
+ .office-tour-controls .office-tour-state{font-size:10px}
+ .office-tour-controls button{min-height:36px;padding:5px 9px;font-size:11px}
+}

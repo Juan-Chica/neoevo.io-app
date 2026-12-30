@@ -35,7 +35,7 @@ export default function MonitorScreen({updateSession,session,interactionReady,mo
     <planeGeometry args={[w,h]} /><meshBasicMaterial color={active?'#c4f4ff':highlighted?'#77d9ef':'#273d4a'} toneMapped={false} />
   </mesh>)}
   {active&&interactionReady&&<Html portal={portal} transform wrapperClass="neoevo-monitor-portal" distanceFactor={600/logicalWidth} occlude={occluders} position={[0,0,.025]} style={{width:logicalWidth,height:logicalWidth*.92/1.5,pointerEvents:'auto'}}>
-    <MonitorWebsite updateSession={patch=>updateSession(monitor.id,patch)} monitor={monitor} session={session} width={logicalWidth} onPhoneClick={onPhoneClick} onBookingClick={onBookingClick} onDashboardClick={onDashboardClick} onAutomationClick={onAutomationClick} onShowroomClick={onShowroomClick}/>
+    <MonitorWebsite key={session.tourPreview?'tour':'interactive'} updateSession={patch=>{if(!session.tourPreview)updateSession(monitor.id,patch);}} monitor={monitor} session={session} width={logicalWidth} onPhoneClick={onPhoneClick} onBookingClick={onBookingClick} onDashboardClick={onDashboardClick} onAutomationClick={onAutomationClick} onShowroomClick={onShowroomClick}/>
   </Html>}
  </group>;
 }

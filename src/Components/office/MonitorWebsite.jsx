@@ -34,13 +34,13 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
  const [section,setSection]=useState(shortcut?.section??session.section);
  const [shortcutProject,setShortcutProject]=useState(shortcut?.project??session.project);
  const scroll=useRef(null),heading=useRef(null),positions=useRef(shortcut?{}:session.scroll),navigation=useRef(null),content=useRef(null);
- useLayoutEffect(()=>{scroll.current.scrollTop=positions.current[section]||0;heading.current?.focus({preventScroll:true});},[section]);
+ useLayoutEffect(()=>{scroll.current.scrollTop=positions.current[section]||0;if(!session.tourPreview)heading.current?.focus({preventScroll:true});},[section,session.tourPreview]);
  useLayoutEffect(()=>{revealSectionButton(navigation.current?.querySelector('[aria-current="page"]'));},[section,width]);
  const select=name=>{if(!shortcut)updateSession({section:name});setSection(name);};
  const book=()=>monitor.id==='center'?select('Booking'):onBookingClick();
  const categoryIndex=monitor.id==='left'?0:monitor.id==='center'?1:2;
  const category=services[categoryIndex];
- return <section className="monitor-content monitor-website monitor-polished" aria-label={monitor.title+' monitor'} data-section={section} data-monitor-size={width<520?'compact':'wide'} style={{width,height:width*.92/1.5}} onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+ return <section className="monitor-content monitor-website monitor-polished" aria-label={monitor.title+' monitor'} data-section={section} data-tour-preview={Boolean(session.tourPreview)} data-monitor-size={width<520?'compact':'wide'} style={{width,height:width*.92/1.5}} onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
   <header>
    <div className="monitor-brand-row"><span className="monitor-brand"><img src="/favicon.png" alt="" width="24" height="24"/><span>NeoEvo</span></span><span className="monitor-category"><MonitorIcon name={categoryIcons[categoryIndex]}/>{monitor.title}</span></div>
    <nav ref={navigation} className="monitor-site-nav" aria-label={monitor.title+' website sections'}>{sections.map(item=><button key={item.name} aria-current={item.name===section?'page':undefined} onFocus={e=>revealSectionButton(e.currentTarget)} onClick={()=>select(item.name)}><MonitorIcon name={item.icon}/><span>{item.name}</span></button>)}</nav>
