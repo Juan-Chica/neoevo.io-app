@@ -15,6 +15,7 @@ import { supportsWebGL } from '../Components/office/webglSupport';
 import OfficeBoundary from '../Components/office/OfficeBoundary';
 import OfficeDiagnostics from '../Components/office/OfficeDiagnostics';
 import { MONITORS, VIEWS } from '../Components/office/officeNavigation';
+import { createOfficeSessions, updateOfficeSession, finishOfficeAutomation } from '../Components/office/officeSessions';
 import '../Components/office/OfficeExperience.css';
 const OfficeScene=lazy(()=>import('../Components/office/OfficeScene'));
 
@@ -25,8 +26,14 @@ function useReducedMotion(){
 }
 export default function Office({diagnostics=false,benchmark=false,initialFlat}){
  const [sceneReady,setSceneReady]=useState(false);const sceneLoaded=useCallback(()=>setSceneReady(true),[]);
- const [sessions,setSessions]=useState(()=>Object.fromEntries(['left','center','right'].map(id=>[id,{section:'Home',scroll:{},draft:{}}])));
- const updateSession=useCallback((id,patch)=>setSessions(all=>({...all,[id]:{...all[id],...patch}})),[]);
+ const [sessions,setSessions]=useState(createOfficeSessions);
+ const updateSession=useCallback((id,patch)=>setSessions(all=>updateOfficeSession(all,id,patch)),[]);
+ const pendingDemoId=sessions.right.automation?.phase==='recorded'?sessions.right.automation.record.id:null;
+ useEffect(()=>{
+  if(!pendingDemoId)return;
+  const timer=setTimeout(()=>setSessions(all=>finishOfficeAutomation(all,pendingDemoId)),750);
+  return()=>clearTimeout(timer);
+ },[pendingDemoId]);
  const [view,setView]=useState('overview');const [moving,setMoving]=useState(false);
  const [shelfVisited,setShelfVisited]=useState(false);
  const [showroomProject,setShowroomProject]=useState(null);
@@ -89,6 +96,18 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
   updateSession('center',{section:'Booking',scroll:{...sessions.center.scroll,Booking:0}});
   select('center');
  };
+ const openDashboard=recordId=>{
+  setShelfDestination(null);
+  pendingShelfFocus.current=null;
+  updateSession('center',{section:'Dashboard',scroll:{...sessions.center.scroll,Dashboard:0},dashboardAction:{type:'select',id:recordId}});
+  select('center');
+ };
+ const openAutomation=()=>{
+  setShelfDestination(null);
+  pendingShelfFocus.current=null;
+  updateSession('right',{section:'Demo',scroll:{...sessions.right.scroll,Demo:0}});
+  select('right');
+ };
  const callNeoEvo=()=>{window.location.href=contactLinks.call;};
  const openShelf=()=>{
   setShelfVisited(true);
@@ -140,7 +159,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat}){
       onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone, Showroom and Explore shelf buttons for keyboard access.');}}>
      <OfficeContextLifetime onUnavailable={unavailable} />
      <color attach="background" args={['#05070A']} />
-     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onShowroomClick={openShowroom} showroom={{active:view==='showroom',ready:!moving,project:showroomProject,onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
+     <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onDashboardClick={openDashboard} onAutomationClick={openAutomation} onShowroomClick={openShowroom} showroom={{active:view==='showroom',ready:!moving,project:showroomProject,onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} shelfObjects={shelfVisited?{active:shelfReady,selected:shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} onReduce={reduceQuality} />
      <CinematicCamera view={view} reducedMotion={reduced} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}

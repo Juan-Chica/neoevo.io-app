@@ -69,7 +69,7 @@ export function startDemo(message, scenarioId) {
   return { phase: 'qualifying', scenarioId: id, message: clean };
 }
 
-export function recordDemo(run, answer) {
+export function recordDemo(run, answer, recordId = 'DEMO-001') {
   if (run?.phase !== 'qualifying') return run;
   const scenario = getDemoScenario(run.scenarioId);
   if (!scenario.choices.includes(answer)) return run;
@@ -78,7 +78,7 @@ export function recordDemo(run, answer) {
     phase: 'recorded',
     answer,
     record: {
-      id: 'DEMO-001',
+      id: recordId,
       type: scenario.recordType,
       intent: scenario.intent,
       field: scenario.field,

@@ -1,9 +1,9 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import MonitorIcon from './MonitorIcon';
-import { completeDemo, demoScenarios, demoWorkflow, getDemoScenario, MAX_DEMO_MESSAGE, recordDemo, startDemo } from './automationDemo';
+import { demoScenarios, demoWorkflow, getDemoScenario, MAX_DEMO_MESSAGE, recordDemo, startDemo } from './automationDemo';
 import './MonitorAutomationDemo.css';
 
-export default function MonitorAutomationDemo({ run, onChange, onBooking, width }) {
+export default function MonitorAutomationDemo({ run, onChange, onBooking, onDashboard, width }) {
   const [draft, setDraft] = useState('');
   const chatHeading = useRef(null);
   const firstChoice = useRef(null);
@@ -15,13 +15,6 @@ export default function MonitorAutomationDemo({ run, onChange, onBooking, width 
   const previous = useRef(phase);
   const scenario = run ? getDemoScenario(run.scenarioId) : null;
   const workflow = demoWorkflow(run);
-  const followUp = useEffectEvent(() => onChange(completeDemo(run)));
-  useEffect(() => {
-    if (phase !== 'recorded') return;
-    const timer = setTimeout(() => followUp(), 750);
-    return () => clearTimeout(timer);
-  }, [phase]);
-
   // Keep focus and scrolling inside the monitor after the visitor takes a step.
   useLayoutEffect(() => {
     if (previous.current === phase) return;
@@ -88,6 +81,7 @@ export default function MonitorAutomationDemo({ run, onChange, onBooking, width 
           </ol>
           {run?.record && <div className="automation-record">
             <div className="automation-record-heading"><h4 ref={recordHeading} tabIndex={-1}>{run.record.type}</h4><span>Sample</span></div>
+            {phase === 'complete' && <button type="button" className="monitor-primary-button automation-dashboard-link" onClick={() => onDashboard(run.record.id)}><MonitorIcon name="systems" /> View in dashboard <MonitorIcon name="arrow" /></button>}
             <dl>
               <div><dt>Record</dt><dd>{run.record.id}</dd></div>
               <div><dt>{run.record.field}</dt><dd>{run.record.value}</dd></div>
