@@ -94,3 +94,4 @@
  .office-experience[data-render-mode="3d"] .office-access-panel{height:auto;grid-template-columns:minmax(0,1fr)}
  .office-experience[data-render-mode="3d"] .office-shelf-navigation{display:flex;flex-wrap:wrap}
 }
+.office-shelf-navigation button[aria-pressed="true"]{background:#174457;border-color:#9ce9f6;box-shadow:inset 0 -2px #9ce9f6}

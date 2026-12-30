@@ -24,7 +24,7 @@ function revealLabeledField(event){
 const mainSections=[{name:'Home',icon:'home'},{name:'Services',icon:'services'},{name:'Work',icon:'work'},{name:'About',icon:'about'},{name:'Contact',icon:'contact'}];
 const categoryIcons=['web','systems','automation'];
 const bookingSection={name:'Booking',icon:'calendar'};
-export default function MonitorWebsite({updateSession,monitor,session,width,onPhoneClick,onBookingClick}){
+export default function MonitorWebsite({updateSession,monitor,session,width,onPhoneClick,onBookingClick,onShowroomClick}){
  const sections=monitor.id==='center'?[...mainSections,bookingSection]:mainSections;
  const shortcut=session.shelfDestination;
  const [section,setSection]=useState(shortcut?.section??session.section);
@@ -53,7 +53,10 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
       <div className="monitor-quick-actions"><button onClick={()=>select('Work')}><MonitorIcon name="work"/><span>Explore our work</span><MonitorIcon name="arrow"/></button><button onClick={()=>select('Contact')}><MonitorIcon name="contact"/><span>Start a conversation</span><MonitorIcon name="arrow"/></button></div>
      </>}
      {section==='Services'&&<div className="monitor-card-list">{services.map((item,i)=><article className="monitor-premium-card" key={item.title}><div className="monitor-card-title"><span className="monitor-card-symbol"><MonitorIcon name={categoryIcons[i]}/></span><h3>{item.title}</h3></div><p>{item.description}</p><button className="monitor-text-button" onClick={()=>select('Contact')}>Contact NeoEvo <MonitorIcon name="arrow"/></button></article>)}</div>}
-     {section==='Work'&&<ProjectSpotlight selected={shortcut?shortcutProject:session.project} onSelect={shortcut?setShortcutProject:project=>updateSession({project})}/>}
+     {section==='Work'&&<>
+      <button type="button" className="monitor-primary-button monitor-booking-cta" onClick={onShowroomClick}><MonitorIcon name="work"/> Explore lounge showroom <MonitorIcon name="arrow"/></button>
+      <ProjectSpotlight selected={shortcut?shortcutProject:session.project} onSelect={shortcut?setShortcutProject:project=>updateSession({project})}/>
+     </>}
      {section==='About'&&<article className="monitor-premium-card monitor-about-card"><span className="monitor-card-kicker">NeoEvo</span><h3>Digital Systems for Growing Businesses</h3><p>{corporateAbout}</p><button className="monitor-primary-button" onClick={()=>select('Contact')}><MonitorIcon name="contact"/>Contact NeoEvo<MonitorIcon name="arrow"/></button></article>}
      {section==='Booking'&&monitor.id==='center'&&<MonitorBooking booking={session.booking} onChange={booking=>updateSession({booking})} onContact={()=>select('Contact')}/>}
      {section==='Contact'&&<>
