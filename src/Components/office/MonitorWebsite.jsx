@@ -6,6 +6,7 @@ import ContactForm from '../public/ContactForm';
 import ProjectSpotlight from './ProjectSpotlight';
 import OfficePortalEntry from './OfficePortalEntry';
 import MonitorBooking from './MonitorBooking';
+import MonitorAutomationDemo from './MonitorAutomationDemo';
 import {services,corporateAbout} from '../public/publicContent';
 import './MonitorWebsite.css';
 function revealSectionButton(button){
@@ -24,8 +25,9 @@ function revealLabeledField(event){
 const mainSections=[{name:'Home',icon:'home'},{name:'Services',icon:'services'},{name:'Work',icon:'work'},{name:'About',icon:'about'},{name:'Contact',icon:'contact'}];
 const categoryIcons=['web','systems','automation'];
 const bookingSection={name:'Booking',icon:'calendar'};
+const demoSection={name:'Demo',icon:'automation'};
 export default function MonitorWebsite({updateSession,monitor,session,width,onPhoneClick,onBookingClick,onShowroomClick}){
- const sections=monitor.id==='center'?[...mainSections,bookingSection]:mainSections;
+ const sections=monitor.id==='center'?[...mainSections,bookingSection]:monitor.id==='right'?[mainSections[0],demoSection,...mainSections.slice(1)]:mainSections;
  const shortcut=session.shelfDestination;
  const [section,setSection]=useState(shortcut?.section??session.section);
  const [shortcutProject,setShortcutProject]=useState(shortcut?.project??session.project);
@@ -36,7 +38,7 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
  const book=()=>monitor.id==='center'?select('Booking'):onBookingClick();
  const categoryIndex=monitor.id==='left'?0:monitor.id==='center'?1:2;
  const category=services[categoryIndex];
- return <section className="monitor-content monitor-website monitor-polished" aria-label={monitor.title+' monitor'} style={{width,height:width*.92/1.5}} onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+ return <section className="monitor-content monitor-website monitor-polished" aria-label={monitor.title+' monitor'} data-section={section} style={{width,height:width*.92/1.5}} onPointerDown={e=>e.stopPropagation()} onClick={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
   <header>
    <div className="monitor-brand-row"><span className="monitor-brand"><img src="/favicon.png" alt="" width="24" height="24"/><span>NeoEvo</span></span><span className="monitor-category"><MonitorIcon name={categoryIcons[categoryIndex]}/>{monitor.title}</span></div>
    <nav ref={navigation} className="monitor-site-nav" aria-label={monitor.title+' website sections'}>{sections.map(item=><button key={item.name} aria-current={item.name===section?'page':undefined} onFocus={e=>revealSectionButton(e.currentTarget)} onClick={()=>select(item.name)}><MonitorIcon name={item.icon}/><span>{item.name}</span></button>)}</nav>
@@ -44,10 +46,11 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
   <div className="monitor-reading-area">
    <div id={'monitor-'+monitor.id+'-scroll'} className="monitor-scroll" onFocusCapture={revealLabeledField} ref={scroll} onScroll={e=>{positions.current={...positions.current,[section]:e.currentTarget.scrollTop};if(!shortcut)updateSession({scroll:positions.current});}} tabIndex={0} aria-label={section+' content'}>
     <div ref={content} className="monitor-scroll-inner">
-     <div className="monitor-section-heading"><span className="monitor-section-symbol"><MonitorIcon name={section==='Home'?categoryIcons[categoryIndex]:sections.find(s=>s.name===section).icon}/></span><h2 ref={heading} tabIndex={-1}>{section==='Home'?monitor.title:section}</h2></div>
+     <div className="monitor-section-heading"><span className="monitor-section-symbol"><MonitorIcon name={section==='Home'?categoryIcons[categoryIndex]:sections.find(s=>s.name===section).icon}/></span><h2 ref={heading} tabIndex={-1}>{section==='Home'?monitor.title:section==='Demo'?'Automation demo':section}</h2></div>
      {section==='Home'&&<>
       <p className="monitor-lead">{monitor.description}</p>
       {monitor.id==='center'&&<button type="button" className="monitor-primary-button monitor-booking-cta" onClick={book}><MonitorIcon name="calendar"/> Book consultation <MonitorIcon name="arrow"/></button>}
+      {monitor.id==='right'&&<button type="button" className="monitor-primary-button monitor-booking-cta" onClick={()=>select('Demo')}><MonitorIcon name="automation"/> Try the automation demo <MonitorIcon name="arrow"/></button>}
       <OfficePortalEntry inMonitor />
       <article className="monitor-premium-card monitor-feature-card"><span className="monitor-card-kicker">Digital systems for growing businesses</span><h3>{category.title}</h3><p>{category.description}</p><button className="monitor-primary-button" onClick={()=>select('Services')}>Explore services <MonitorIcon name="arrow"/></button></article>
       <div className="monitor-quick-actions"><button onClick={()=>select('Work')}><MonitorIcon name="work"/><span>Explore our work</span><MonitorIcon name="arrow"/></button><button onClick={()=>select('Contact')}><MonitorIcon name="contact"/><span>Start a conversation</span><MonitorIcon name="arrow"/></button></div>
@@ -58,6 +61,7 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
       <ProjectSpotlight selected={shortcut?shortcutProject:session.project} onSelect={shortcut?setShortcutProject:project=>updateSession({project})}/>
      </>}
      {section==='About'&&<article className="monitor-premium-card monitor-about-card"><span className="monitor-card-kicker">NeoEvo</span><h3>Digital Systems for Growing Businesses</h3><p>{corporateAbout}</p><button className="monitor-primary-button" onClick={()=>select('Contact')}><MonitorIcon name="contact"/>Contact NeoEvo<MonitorIcon name="arrow"/></button></article>}
+     {section==='Demo'&&monitor.id==='right'&&<MonitorAutomationDemo run={session.automation} onChange={automation=>updateSession({automation})} onBooking={book} width={width}/>}
      {section==='Booking'&&monitor.id==='center'&&<MonitorBooking booking={session.booking} onChange={booking=>updateSession({booking})} onContact={()=>select('Contact')}/>}
      {section==='Contact'&&<>
       <button type="button" className="monitor-primary-button monitor-booking-cta" onClick={book}><MonitorIcon name="calendar"/> Book consultation <MonitorIcon name="arrow"/></button>
