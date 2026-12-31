@@ -79,7 +79,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   const measure=()=>root.style.setProperty('--office-dock-reserve',Math.ceil(root.getBoundingClientRect().bottom-dock.getBoundingClientRect().top+6)+'px');
   const observer=new ResizeObserver(measure);observer.observe(root);observer.observe(dock);measure();
   return()=>{observer.disconnect();root.style.removeProperty('--office-dock-reserve');};
- },[use3D,tourActive]);
+ },[use3D,tourActive,view,moving,shelfItem]);
  const welcomeVisible=use3D&&sceneReady&&!welcomeSeen&&!tourStep&&!benchmark&&!diagnostics;
  const tourReady=Boolean(tourStep&&sceneReady&&!moving&&view===tourStep.view);
  const shelfReady=use3D&&sceneReady&&view==='shelf'&&!moving&&!tourStep;

@@ -47,3 +47,12 @@
 @media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
  .office-experience[data-render-mode="3d"] .office-access-panel{max-height:44dvh}
 }
+/* Reserve space immediately when entering the shelf; the measured reserve then
+   expands for whichever object description is opened, even on a slow GPU. */
+.office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="shelf"] > :is(.office-canvas,.office-html-layer){bottom:max(270px,var(--office-dock-reserve,0px))}
+@media(max-width:680px){
+ .office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="shelf"] > :is(.office-canvas,.office-html-layer){bottom:max(340px,var(--office-dock-reserve,0px))}
+}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="shelf"] > :is(.office-canvas,.office-html-layer){bottom:max(170px,var(--office-dock-reserve,0px))}
+}
