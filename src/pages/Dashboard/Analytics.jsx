@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AdminVisitorAnalytics } from "../../Components/analytics/VisitorAnalyticsReport";
 import { supabase } from "../../lib/supabaseClient";
 
 export default function Analytics() {
@@ -94,10 +95,11 @@ export default function Analytics() {
         <p className="font-semibold text-green-400">NeoEvo Admin</p>
         <h1 className="mt-2 text-4xl font-bold">Analytics</h1>
         <p className="mt-2 text-gray-400">
-          Track bookings, projects, pipeline value, and estimated revenue.
+          Track visitor engagement, bookings, projects, pipeline value, and estimated revenue.
         </p>
       </div>
 
+      <AdminVisitorAnalytics/>
       <h2 className="mb-4 text-2xl font-bold">Booking Metrics</h2>
       <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard label="Total Bookings" value={analytics.totalBookings} />

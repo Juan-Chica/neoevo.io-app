@@ -3,6 +3,8 @@ import { Canvas } from '@react-three/fiber';
 import ShelfExplorer from '../Components/office/ShelfExplorer';
 import MonitorIcon from '../Components/office/MonitorIcon';
 import {officeDestination, savedAccessibleView, rememberOfficeMode, clearOfficeEntryHash} from '../Components/office/officeHomeRoute';
+import {analytics,usePublicAnalytics,useAnalyticsSignal} from '../Components/analytics/analyticsClient';
+import AnalyticsPreference from '../Components/analytics/AnalyticsPreference';
 import { contactLinks } from '../Components/public/publicContent';
 import { SHELF_ITEMS } from '../Components/office/shelfItems';
 import CinematicCamera from '../Components/office/CinematicCamera';
@@ -74,6 +76,9 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
  const selected=MONITORS.find(m=>m.id===view);const use3D=available&&!flat;
  const tourStep=use3D?tourStepAt(tourIndex):null;
  const tourActive=Boolean(tourStep);
+ const analyticsActive=use3D&&!benchmark&&!diagnostics;
+ usePublicAnalytics('office',analyticsActive);
+ useAnalyticsSignal('office','location',view,analyticsActive&&sceneReady&&!moving&&!tourActive);
  const officeRoot=useRef(null);
  useLayoutEffect(()=>{
   const root=officeRoot.current,dock=root?.querySelector(tourActive?'.office-tour-panel':'.office-access-panel');
@@ -142,6 +147,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
  },[use3D,view,dismissWelcome]);
  const startTour=()=>{
   if(!use3D||!sceneReady)return;
+  if(analyticsActive)analytics.track('office','tour','started');
   dismissWelcome();
   setShelfDestination(null);
   pendingShelfFocus.current=null;
@@ -149,22 +155,24 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   setTourIndex(0);
   select(OFFICE_TOUR[0].view);
  };
- const exitTour=useCallback(()=>{
+ const exitTour=useCallback((completed=false)=>{
+  if(analyticsActive)analytics.track('office','tour',completed===true?'completed':'exited');
   returnTourFocus.current=true;
   setTourIndex(null);
   setShelfDestination(null);
   pendingShelfFocus.current=null;
   select('overview');
- },[select]);
+ },[select,analyticsActive]);
  const moveTour=direction=>{
   if(!tourReady)return;
   const next=nextTourIndex(tourIndex,direction);
-  if(next===null){if(direction===1)exitTour();return;}
+  if(next===null){if(direction===1)exitTour(true);return;}
   setTourIndex(next);
   select(OFFICE_TOUR[next].view);
  };
  const exploreTourStop=()=>{
   if(!tourReady)return;
+  if(analyticsActive)analytics.track('office','tour','exited');
   const {view:destination,section}=tourStep;
   setTourIndex(null);
   setShelfDestination(null);
@@ -217,7 +225,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   updateSession('right',{section:'Demo',scroll:{...sessions.right.scroll,Demo:0}});
   select('right');
  };
- const callNeoEvo=()=>{window.location.href=contactLinks.call;};
+ const callNeoEvo=()=>{if(analyticsActive)analytics.track('office','intent','call');window.location.href=contactLinks.call;};
  const openShelf=()=>{
   setShelfVisited(true);
   go('shelf');
@@ -302,6 +310,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
     {use3D&&view==='phone'&&<a className="office-call-link" href={contactLinks.call}>Call NeoEvo</a>}
     {use3D&&activeDestination&&<button type="button" onClick={backToShelf}>Back to shelf</button>}
     {use3D&&!activeDestination&&view!=='shelf'&&<button type="button" {...interactionCue('shelf')} onClick={openShelfFromControls}>Explore shelf</button>}
+    {analyticsActive&&<AnalyticsPreference/>}
     <button type="button" ref={overviewButton} className="office-overview" aria-keyshortcuts="Escape Home" onClick={reset}>Return to overview</button>
    </div>
   </main>}

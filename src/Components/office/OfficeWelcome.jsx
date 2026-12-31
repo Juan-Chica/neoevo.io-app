@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import AnalyticsPreference from '../analytics/AnalyticsPreference';
 import MonitorIcon from './MonitorIcon';
 
 export default function OfficeWelcome({ onTour, onExplore }) {
@@ -25,6 +26,7 @@ export default function OfficeWelcome({ onTour, onExplore }) {
         <button type="button" className="office-tour-secondary" onClick={onExplore}>Explore the office freely</button>
       </div>
       <p className="office-welcome-note">Six guided stops · explore at your own pace</p>
+      <AnalyticsPreference/>
     </div>
   </dialog>;
 }

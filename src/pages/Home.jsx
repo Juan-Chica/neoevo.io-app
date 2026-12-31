@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import {usePublicAnalytics,useAnalyticsSignal} from '../Components/analytics/analyticsClient';
+import AnalyticsPreference from '../Components/analytics/AnalyticsPreference';
 import ContactForm from "../Components/public/ContactForm";
 import {services,projects,contactLinks,corporateAbout,offers} from "../Components/public/publicContent";
 import { accessibleSection, rememberOfficeMode } from "../Components/office/officeHomeRoute";
@@ -13,6 +15,10 @@ const logoSrcSet = `${logo} 120w, ${logoLarge} 240w`;
 const projectImageSizes = "(min-width: 1280px) 344px, (min-width: 768px) calc(33.33vw - 82px), calc(100vw - 98px)";
 
 export default function HomePage({ onEnterOffice, unavailable=false }) {
+  usePublicAnalytics('accessible');
+  const initialSection=accessibleSection(window.location.hash);
+  useAnalyticsSignal('accessible','section',initialSection==='offers'?'packages':initialSection);
+  useAnalyticsSignal('accessible','intent',initialSection==='contact'?'contact':null);
   const enterOffice = event => { if (onEnterOffice) { event.preventDefault(); onEnterOffice(); } else { rememberOfficeMode('3d'); } };
   useEffect(() => {
     const revealSection = () => {
@@ -105,6 +111,7 @@ export default function HomePage({ onEnterOffice, unavailable=false }) {
       </header>
       <div className="border-b border-[#28455a] bg-[#122534] text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
         <span>{unavailable ? "3D is unavailable on this device. Browse NeoEvo in this accessible view." : "Accessible website view"}</span>
+        <AnalyticsPreference/>
         {!unavailable && <a href="/?mode=3d" onClick={enterOffice} className="rounded-lg border border-[#8bd5e5] px-4 py-2 font-semibold text-[#c9f4ff] hover:bg-[#174457]">Enter 3D office →</a>}
         {unavailable && onEnterOffice && <button type="button" onClick={onEnterOffice} className="rounded-lg border border-[#8bd5e5] px-4 py-2 font-semibold text-[#c9f4ff]">Retry 3D view</button>}
       </div></div>

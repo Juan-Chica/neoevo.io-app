@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import {analytics} from '../analytics/analyticsClient';
 import MonitorIcon from './MonitorIcon';
 import { demoScenarios, demoWorkflow, getDemoScenario, MAX_DEMO_MESSAGE, recordDemo, startDemo } from './automationDemo';
 import './MonitorAutomationDemo.css';
@@ -32,6 +33,7 @@ export default function MonitorAutomationDemo({ run, onChange, onBooking, onDash
   const send = (message, id) => {
     const next = startDemo(message, id);
     if (!next || run) return;
+    analytics.track('office','engagement','automation_started');
     setDraft('');
     onChange(next);
   };

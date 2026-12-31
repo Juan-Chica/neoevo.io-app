@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadBookingOptions, loadReservedTimes, requestConsultation } from '../booking/bookingApi';
 import { businessNow, changeMonth, dateLabel, formatTime, getOpenSlots, monthCells, monthLabel, weekdays } from '../booking/bookingCalendar';
+import {analytics} from '../analytics/analyticsClient';
 import MonitorIcon from './MonitorIcon';
 import './MonitorBooking.css';
 
@@ -98,6 +99,7 @@ export default function MonitorBooking({ booking, onChange, onContact }) {
     submitLock.current = false;
 
     if (result.status === 'success') {
+      analytics.track('office','conversion','booking_saved');
       onChange({ status: 'success', summary, emailSent: result.emailSent });
     } else if (result.status === 'uncertain') {
       onChange({ status: 'uncertain', summary });

@@ -18,6 +18,7 @@ const Availability = lazy(() => import("./pages/Dashboard/Availability"));
 const Settings = lazy(() => import("./pages/Dashboard/settings"));
 const Clients = lazy(() => import("./pages/Dashboard/Clients"));
 const Analytics = lazy(() => import("./pages/Dashboard/Analytics"));
+const AnalyticsPreview = lazy(() => import("./pages/AnalyticsPreview"));
 const Projects = lazy(() => import("./pages/Dashboard/Projects"));
 const Notes = lazy(() => import("./pages/Dashboard/Notes"));
 const Files = lazy(() => import("./pages/Dashboard/Files"));
@@ -42,8 +43,8 @@ function AccessibleRoute(){
 function RouteMetadata(){
   const {pathname}=useLocation();
   useEffect(()=>{
-    const privateRoute=pathname==='/login'||pathname.startsWith('/dashboard');
-    const title=pathname==='/book'?'Book a Consultation | NeoEvo':pathname==='/login'?'Client Portal | NeoEvo':pathname.startsWith('/dashboard')?'NeoEvo Dashboard':'NeoEvo | Digital Systems for Growing Businesses';
+    const privateRoute=pathname==='/login'||pathname==='/analytics-preview'||pathname.startsWith('/dashboard');
+    const title=pathname==='/analytics-preview'?'NeoEvo Visitor Analytics — Review':pathname==='/book'?'Book a Consultation | NeoEvo':pathname==='/login'?'Client Portal | NeoEvo':pathname.startsWith('/dashboard')?'NeoEvo Dashboard':'NeoEvo | Digital Systems for Growing Businesses';
     document.title=title;
     const canonical=document.querySelector('link[rel="canonical"]');
     if(canonical)canonical.href='https://neoevo.io'+(pathname==='/book'?'/book':'/');
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/contact" element={<OfficeAlias destination="#contact"/>}/>
           <Route path="/book" element={<Book/>}/>
           <Route path="/login" element={<Login/>}/>
+          <Route path="/analytics-preview" element={<AnalyticsPreview/>}/>
           <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout/></ProtectedRoute>}>
             <Route index element={<DashboardHome/>}/>
             <Route path="bookings" element={<Bookings/>}/>
