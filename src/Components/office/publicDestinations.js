@@ -1,1 +1,1 @@
-export const DESTINATIONS = [{title:'Services',path:'/#services'},{title:'Work',path:'/#work'},{title:'About',path:'/#about'},{title:'Contact',path:'/#contact'},{title:'Book consultation',path:'/book'}];
+export const DESTINATIONS = [{title:'Services',path:'/accessible#services'},{title:'Work',path:'/accessible#work'},{title:'About',path:'/accessible#about'},{title:'Contact',path:'/accessible#contact'},{title:'Book consultation',path:'/book'}];

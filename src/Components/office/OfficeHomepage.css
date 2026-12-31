@@ -1,0 +1,24 @@
+/* The home screen keeps the 3D experience central and provides a short path to
+   real consultation requests, messages, and existing portal accounts. */
+.office-home-actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.office-home-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 10px;border-radius:7px;border:1px solid #527185;background:#102330;color:#e7f1f6;font:600 12px/1.2 Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.office-home-actions .office-home-book{background:#086cab;border-color:#79cae9;color:white}
+.office-home-actions :is(button,a):hover{border-color:#b4eff9;background:#174457}
+.office-home-actions .monitor-ui-icon{width:15px;height:15px;flex:none}
+.office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="overview"] > :is(.office-canvas,.office-html-layer,.office-loading-embedded){bottom:max(280px,var(--office-dock-reserve,0px))}
+.office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="overview"] .office-selection{margin-top:9px}
+.office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="overview"] .office-selection p{margin-bottom:6px}
+.monitor-package-features{display:grid;gap:6px;margin:9px 0 12px;padding:0;list-style:none}
+.monitor-package-features li{display:flex;align-items:flex-start;gap:7px;line-height:1.35}
+.monitor-package-features .monitor-ui-icon{width:15px;height:15px;flex:none;color:#8bd5e5}
+@media(max-width:680px){
+ .office-home-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0;gap:5px}
+ .office-home-actions .office-home-book{grid-column:1/-1}
+ .office-home-actions :is(button,a){min-height:42px;padding:7px 5px}
+ .office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="overview"] > :is(.office-canvas,.office-html-layer,.office-loading-embedded){bottom:max(340px,var(--office-dock-reserve,0px))}
+}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .office-home-actions{display:flex;margin:0;gap:5px}
+ .office-home-actions :is(button,a){min-height:38px;padding:5px 7px;font-size:11px}
+ .office-experience[data-render-mode="3d"][data-tour-active="false"][data-office-view="overview"] > :is(.office-canvas,.office-html-layer,.office-loading-embedded){bottom:max(154px,var(--office-dock-reserve,0px))}
+}

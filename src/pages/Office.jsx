@@ -1,9 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import OfficeDestinationLinks from '../Components/office/OfficeDestinationLinks';
-import OfficePortalEntry from '../Components/office/OfficePortalEntry';
-import { AccessibleOfficeWork } from '../Components/office/ProjectSpotlight';
-import ShelfExplorer, { AccessibleShelf } from '../Components/office/ShelfExplorer';
+import ShelfExplorer from '../Components/office/ShelfExplorer';
+import MonitorIcon from '../Components/office/MonitorIcon';
+import {officeDestination, savedAccessibleView, rememberOfficeMode, clearOfficeEntryHash} from '../Components/office/officeHomeRoute';
 import { contactLinks } from '../Components/public/publicContent';
 import { SHELF_ITEMS } from '../Components/office/shelfItems';
 import CinematicCamera from '../Components/office/CinematicCamera';
@@ -24,7 +23,9 @@ import { OFFICE_TOUR, tourStepAt, nextTourIndex, tourPreviewSessions, welcomeWas
 import '../Components/office/OfficeExperience.css';
 import '../Components/office/OfficeTour.css';
 import '../Components/office/OfficePolish.css';
+import '../Components/office/OfficeHomepage.css';
 const OfficeScene=lazy(()=>import('../Components/office/OfficeScene'));
+const AccessibleHome=lazy(()=>import('./Home'));
 
 function useReducedMotion(){
  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -32,8 +33,9 @@ function useReducedMotion(){
  return reduced;
 }
 export default function Office({diagnostics=false,benchmark=false,initialFlat,initialAvailable}){
+ const [entry]=useState(()=>officeDestination(window.location.hash));
  const [sceneReady,setSceneReady]=useState(false);const sceneLoaded=useCallback(()=>setSceneReady(true),[]);
- const [sessions,setSessions]=useState(createOfficeSessions);
+ const [sessions,setSessions]=useState(()=>createOfficeSessions(entry));
  const updateSession=useCallback((id,patch)=>setSessions(all=>updateOfficeSession(all,id,patch)),[]);
  const pendingDemoId=sessions.right.automation?.phase==='recorded'?sessions.right.automation.record.id:null;
  useEffect(()=>{
@@ -41,21 +43,21 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   const timer=setTimeout(()=>setSessions(all=>finishOfficeAutomation(all,pendingDemoId)),750);
   return()=>clearTimeout(timer);
  },[pendingDemoId]);
- const [view,setView]=useState('overview');const [moving,setMoving]=useState(false);
+ const [view,setView]=useState(()=>entry?.view||'overview');const [moving,setMoving]=useState(Boolean(entry));
  const [tourIndex,setTourIndex]=useState(null);
- const [welcomeSeen,setWelcomeSeen]=useState(()=>{try{return benchmark||diagnostics||welcomeWasSeen(window.sessionStorage);}catch{return benchmark||diagnostics;}});
+ const [welcomeSeen,setWelcomeSeen]=useState(()=>{try{return benchmark||diagnostics||Boolean(entry)||welcomeWasSeen(window.sessionStorage);}catch{return benchmark||diagnostics||Boolean(entry);}});
  const tourLaunchRef=useRef(null),returnTourFocus=useRef(false);
  const dismissWelcome=useCallback(()=>{
   setWelcomeSeen(true);
   try{rememberOfficeWelcome(window.sessionStorage);}catch{/* Storage can be disabled. */}
  },[]);
- const [shelfVisited,setShelfVisited]=useState(false);
+ const [shelfVisited,setShelfVisited]=useState(entry?.view==='shelf');
  const [showroomProject,setShowroomProject]=useState(null);
- const [shelfItem,setShelfItem]=useState(null);
+ const [shelfItem,setShelfItem]=useState(entry?.item??null);
  const [shelfDestination,setShelfDestination]=useState(null);
  const shelfControls=useRef(null),pendingShelfFocus=useRef(null);
  const [available,setAvailable]=useState(()=>initialAvailable??supportsWebGL());
- const [flat,setFlat]=useState(()=>{if(initialFlat!==undefined)return initialFlat;try{return new URLSearchParams(location.search).get('mode')==='2d'||sessionStorage.getItem('neoevo-office-view')==='2d';}catch{return false;}});
+ const [flat,setFlat]=useState(()=>initialFlat??savedAccessibleView());
  const [narrow,setNarrow]=useState(()=>window.innerWidth<700||window.matchMedia('(pointer: coarse)').matches);
  const [dprBudget,setDprBudget]=useState(2);
  const [qualityMode,setQualityMode]=useState(()=>{
@@ -115,17 +117,29 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   import('@react-three/drei').then(({useGLTF})=>{if(!cancelled)officeAssetUrls().forEach(url=>useGLTF.preload(url,DRACO_PATH));}).catch(()=>{if(!cancelled)unavailable();});
   return()=>{cancelled=true;};
  },[use3D,unavailable]);
- const select=useCallback(id=>{if(!VIEWS[id]||view===id)return;setView(id);setMoving(true);},[view]);
+ const select=useCallback(id=>{if(!VIEWS[id])return;clearOfficeEntryHash();if(!welcomeSeen)dismissWelcome();if(view===id)return;setView(id);setMoving(true);},[view,welcomeSeen,dismissWelcome]);
  const motionStarted=useCallback(()=>setMoving(true),[]);
  const rest=useCallback(()=>setMoving(false),[]);
 
  const go=useCallback(id=>{
-  if(!welcomeSeen)dismissWelcome();
-  if(id===view)return;
-  setShelfDestination(null);
-  pendingShelfFocus.current=null;
+  if(id!==view){setShelfDestination(null);pendingShelfFocus.current=null;}
   select(id);
- },[select,view,welcomeSeen,dismissWelcome]);
+ },[select,view]);
+ // Incoming legacy section links work even after the office is mounted.
+ useEffect(()=>{
+  if(!use3D)return;
+  const openHash=()=>{
+   const destination=officeDestination(window.location.hash);
+   if(!destination)return;
+   dismissWelcome();setTourIndex(null);setShelfDestination(null);pendingShelfFocus.current=null;
+   if(destination.section)setSessions(all=>updateOfficeSession(all,destination.view,{section:destination.section,scroll:{...all[destination.view].scroll,[destination.section]:0}}));
+   if(destination.view==='shelf'){setShelfVisited(true);setShelfItem(destination.item??null);}
+   if(destination.view==='showroom')setShowroomProject(null);
+   if(view!==destination.view){setView(destination.view);setMoving(true);}
+  };
+  window.addEventListener('hashchange',openHash);
+  return()=>window.removeEventListener('hashchange',openHash);
+ },[use3D,view,dismissWelcome]);
  const startTour=()=>{
   if(!use3D||!sceneReady)return;
   dismissWelcome();
@@ -176,7 +190,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   setSceneReady(false);
   setFlat(!flat);
   setMoving(flat&&available);
-  try{sessionStorage.setItem('neoevo-office-view',flat?'3d':'2d');}catch{/* Storage is optional. */}
+  rememberOfficeMode(flat?'3d':'2d');
  };
  const openPhone=()=>go('phone');
  const openShowroom=()=>go('showroom');
@@ -184,6 +198,11 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   setShelfDestination(null);
   pendingShelfFocus.current=null;
   updateSession('center',{section:'Booking',scroll:{...sessions.center.scroll,Booking:0}});
+  select('center');
+ };
+ const openContact=()=>{
+  setShelfDestination(null);pendingShelfFocus.current=null;
+  updateSession('center',{section:'Contact',scroll:{...sessions.center.scroll,Contact:0}});
   select('center');
  };
  const openDashboard=recordId=>{
@@ -234,6 +253,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   }else reset();
  };
  useEffect(()=>{
+  if(!use3D)return;
   const key=e=>{
    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
    if(welcomeVisible)return;
@@ -243,9 +263,10 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
    if(['1','2','3'].includes(e.key)){e.preventDefault();go(MONITORS[Number(e.key)-1].id);}
    if(e.key==='4'){e.preventDefault();go('showroom');}
   };window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
- },[go,reset,tourStep,welcomeVisible,exitTour]);
+ },[go,reset,tourStep,welcomeVisible,exitTour,use3D]);
  const interactionCue=id=>({onFocus:()=>setFocus(id),onBlur:()=>setFocus(null),onPointerEnter:()=>setHover(id),onPointerLeave:()=>setHover(null)});
  const navKey=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const buttons=[...nav.current.querySelectorAll('button')];const i=buttons.indexOf(e.target);buttons[(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length].focus({preventScroll:true});};
+ if(!use3D)return <div data-render-mode="2d"><Suspense fallback={<main className="min-h-screen grid place-items-center text-white" role="status">Loading accessible NeoEvo website…</main>}><AccessibleHome unavailable={!available} onEnterOffice={available?toggleMode:()=>{rememberOfficeMode('3d');window.location.reload();}}/></Suspense></div>;
  return <div ref={officeRoot} className="office-experience" onKeyDownCapture={handleShelfEscape} data-asset-profile={officeProfile()} data-quality={qualityMode} data-dpr={dpr} data-frameloop={benchmark?"always":"demand"} data-scene-ready={sceneReady} data-office-view={view} data-camera-state={moving&&use3D?'moving':'settled'} data-motion={reduced?'reduced':'full'} data-render-mode={use3D?'3d':'2d'} data-tour-active={Boolean(tourStep)}>
   {use3D&&<OfficeBoundary onUnavailable={unavailable}>
    <div className="office-canvas" inert={Boolean(tourStep)}>
@@ -255,7 +276,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
      <color attach="background" args={['#05070A']} />
      <Suspense fallback={null}><OfficeScene sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onDashboardClick={openDashboard} onAutomationClick={openAutomation} onShowroomClick={openShowroom} showroom={{active:view==='showroom',highlighted:focus==='showroom'||hover==='showroom',ready:!moving,project:tourStep?.view==='showroom'?null:showroomProject,preview:Boolean(tourStep),onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} phoneTourPreview={tourStep?.view==='phone'} shelfObjects={shelfVisited||tourStep?.view==='shelf'?{active:shelfReady||shelfPreviewReady,selected:shelfPreviewReady?'logo':shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={tourStep?.view||focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} dpr={dpr} onReduce={reduceQuality} />
-     <CinematicCamera view={view} reducedMotion={reduced} onRest={rest} onStart={motionStarted} />
+     <CinematicCamera view={view} reducedMotion={reduced||!sceneReady} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}
     </Canvas>
    </div>
@@ -264,14 +285,16 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
   <div ref={htmlLayer} className="office-html-layer" inert={Boolean(tourStep)} />
   {tourStep&&<div className="office-tour-shield" aria-hidden="true" />}
   <header className="office-header"><div className="office-header-brand"><div><span className="office-eyebrow">NEOEVO</span><h1>Virtual headquarters</h1></div>{use3D&&!tourStep&&!benchmark&&!diagnostics&&<button type="button" ref={tourLaunchRef} className="office-tour-launch" disabled={!sceneReady} onClick={startTour}>Guided tour <span aria-hidden="true">→</span></button>}</div><div className="office-options">{use3D&&<OfficeGraphics quality={qualityMode} onQuality={changeQuality} dpr={dpr} reduced={reduced} systemReduced={systemReduced} onMotion={setManualReduced} view={view} tourIndex={tourIndex}/>}<button type="button" className="office-mode" disabled={!available} onClick={toggleMode}>{!available?'3D unavailable':use3D?'Use accessible view':'View 3D office'}</button></div></header>
-  {tourStep?<OfficeTourDock step={tourStep} index={tourIndex} ready={tourReady} onBack={()=>moveTour(-1)} onNext={()=>moveTour(1)} onExplore={exploreTourStop} onExit={exitTour}/>:<main className={use3D?'office-access-panel':'office-flat-panel'}>
-   {!use3D&&<><p className="office-eyebrow">EXPLORE NEOEVO</p><h2>Digital systems for growing businesses</h2><p>{available?'Explore our services without the 3D view.':'The 3D view is unavailable. All services and links remain accessible here.'}</p>{!available&&<button className="office-mode" onClick={()=>window.location.reload()}>Retry 3D view</button>}</>}
+  {tourStep?<OfficeTourDock step={tourStep} index={tourIndex} ready={tourReady} onBack={()=>moveTour(-1)} onNext={()=>moveTour(1)} onExplore={exploreTourStop} onExit={exitTour}/>:<main className="office-access-panel">
    <nav ref={nav} className="office-monitor-nav" aria-label="Office monitor navigation" onKeyDown={navKey}>
     {MONITORS.map((m,i)=><button key={m.id} aria-label={m.title+" monitor"} aria-keyshortcuts={String(i+1)} aria-pressed={view===m.id} onClick={()=>go(m.id)} onFocus={()=>setFocus(m.id)} onBlur={()=>setFocus(null)} onPointerEnter={()=>setHover(m.id)} onPointerLeave={()=>setHover(null)}><span className="office-key">{i+1}</span>{m.title}</button>)}
    </nav>
    <div className="office-selection" aria-live="polite" aria-atomic="true"><strong>{selected?.title||(view==='shelf'?'Interactive shelf':view==='phone'?'NeoEvo phone':view==='showroom'?'Lounge portfolio':'Office overview')}</strong><p>{selected?.description||(view==='shelf'?'Choose a shelf object to learn more.':view==='phone'?'Select Call NeoEvo to open your phone app.':view==='showroom'?'Select a project on the display to explore our work.':'Choose a monitor or the showroom. Use 1–3 for monitors, 4 for the showroom; Escape returns to overview.')}</p></div>
-   {!use3D&&<nav className="office-destinations" aria-label="NeoEvo destinations"><OfficeDestinationLinks /></nav>}
-   {!use3D&&<><OfficePortalEntry/><AccessibleOfficeWork/><AccessibleShelf/></>}
+   {view==='overview'&&<div className="office-home-actions" aria-label="Quick contact and client access">
+    <button type="button" className="office-home-book" onClick={openBooking}><MonitorIcon name="calendar"/> Book consultation</button>
+    <button type="button" onClick={openContact}><MonitorIcon name="message"/> Send a message</button>
+    <a href="/login"><MonitorIcon name="external"/> Client portal</a>
+   </div>}
    {shelfReady&&<ShelfExplorer selected={shelfItem} onSelect={setShelfItem} onOpen={launchFromShelf} controlsRef={shelfControls}/>}
    <div className="office-shelf-navigation">
     {use3D&&view!=='phone'&&<button type="button" {...interactionCue('phone')} onClick={openPhone}>Phone</button>}
@@ -283,6 +306,5 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
    </div>
   </main>}
   {welcomeVisible&&<OfficeWelcome onTour={startTour} onExplore={exploreFreely}/>}
-  {!use3D&&<div className="office-flat-categories">{MONITORS.map(m=><article key={m.id}><h2>{m.title}</h2><p>{m.description}</p><a href="/#services">Explore services</a></article>)}</div>}
  </div>;
 }

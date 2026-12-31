@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -30,6 +30,7 @@ export default function Login() {
         onSubmit={handleLogin}
         className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0f1c24] p-8"
       >
+        <Link to="/" className="mb-5 inline-block text-sm font-semibold text-[#8bd5e5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">← Back to NeoEvo</Link>
         <h1 className="text-3xl font-bold">NeoEvo Login</h1>
         <p className="mt-2 text-gray-400">Access your admin dashboard.</p>
 
