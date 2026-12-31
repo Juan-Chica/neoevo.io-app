@@ -8,7 +8,7 @@ export default function Desk({updateSession,sessions,interactionReady,position=[
  return <group position={position}>
   <OfficeDesk position={[0,1.5,-.5]} rotation={[0,0,0]} scale={2.5} />
   <OfficeChair position={[0,1.5,.5]} rotation={[0,Math.PI,0]} scale={1.45} />
-  <OfficePhone active={phoneActive} preview={phoneTourPreview} ready={interactionReady} onSelect={onPhoneClick} onCall={onPhoneCall} />
+  <OfficePhone highlighted={highlightedMonitor==='phone'} active={phoneActive} preview={phoneTourPreview} ready={interactionReady} onSelect={onPhoneClick} onCall={onPhoneCall} />
   {/* Screens use measured world coordinates, offset for the original desk group. */}
   <group position={position.map(n=>-n)}>
     {MONITORS.map(m=><group key={m.id} onPointerOver={()=>onMonitorHover?.(m.id)} onPointerOut={()=>onMonitorHover?.(null)}>

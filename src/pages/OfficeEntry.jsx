@@ -5,6 +5,7 @@ import OfficeDestinationLinks from '../Components/office/OfficeDestinationLinks'
 import OfficePortalEntry from '../Components/office/OfficePortalEntry';
 import { AccessibleOfficeWork } from '../Components/office/ProjectSpotlight';
 import { AccessibleShelf } from '../Components/office/ShelfExplorer';
+import OfficeLoading from '../Components/office/OfficeLoading';
 import './OfficeEntry.css';
 const Office=lazy(()=>import('./Office'));
 const storedFlat=()=>{try{return new URLSearchParams(location.search).get('mode')==='2d'||sessionStorage.getItem('neoevo-office-view')==='2d';}catch{return false;}};
@@ -13,10 +14,9 @@ export default function OfficeEntry(props){
  const [available]=useState(supportsWebGL);
  useEffect(()=>{
   if(flat||!available)return;
-  // Discover only the largest reviewed model before renderer imports finish.
-  const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=officeModel('office-chair.glb');
-  document.head.appendChild(link);
-  return()=>link.remove();
+  // Discover the two largest approved assets while the renderer chunk loads.
+  const links=['office-chair.glb','neoevo-large-plant.glb'].map(name=>{const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=officeModel(name);document.head.appendChild(link);return link;});
+  return()=>links.forEach(link=>link.remove());
  },[flat,available]);
  useEffect(()=>()=>clearOfficeProfile(),[]);
  const toggle=()=>{const next=!flat;setFlat(next);try{sessionStorage.setItem('neoevo-office-view',next?'2d':'3d');}catch{/* Optional storage. */}};
@@ -28,5 +28,5 @@ export default function OfficeEntry(props){
   <p>Websites · Business Systems · AI Automations</p>
   {available&&<button onClick={toggle} style={{padding:'12px 16px',marginTop:16,border:'1px solid #9de2ef',borderRadius:8}}>{flat?'View 3D office':'Use accessible view'}</button>}
  </main>;
- return flat||!available?fallback:<Suspense fallback={fallback}><Office {...props} initialFlat={false}/></Suspense>;
+ return flat||!available?fallback:<Suspense fallback={<OfficeLoading onAccessible={toggle}/>}><Office {...props} initialFlat={false} initialAvailable={available}/></Suspense>;
 }
