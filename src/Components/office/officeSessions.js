@@ -1,10 +1,11 @@
 import { completeDemo, recordDemo } from './automationDemo.js';
 import { captureAutomationRecord, createBusinessDemo, dashboardAction, nextAutomationId } from './businessDemo.js';
 
-export function createOfficeSessions() {
+export function createOfficeSessions(destination) {
   const sessions = Object.fromEntries(['left', 'center', 'right'].map(id => [id, { section: 'Home', scroll: {}, draft: {} }]));
   sessions.center.dashboard = createBusinessDemo();
   sessions.right.automation = null;
+  if(destination?.section&&sessions[destination.view])sessions[destination.view].section=destination.section;
   return sessions;
 }
 

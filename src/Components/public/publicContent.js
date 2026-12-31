@@ -61,3 +61,37 @@ export const contactLinks = {
     booking: "/book",
   };
 export const corporateAbout='NeoEvo helps local businesses grow with modern websites, business systems, automation, lead management, and digital experiences designed to generate more opportunities.';
+
+export const offers = [
+    {
+      name: "Starter",
+      price: "Contact for price",
+      features: [
+        "Modern website",
+        "Mobile-friendly design",
+        "Lead/contact setup",
+        "Fast delivery",
+      ],
+    },
+    {
+      name: "Pro",
+      price: "Contact for price",
+      featured: true,
+      features: [
+        "Everything in Starter",
+        "Login + dashboard demo",
+        "Inventory management flow",
+        "Lead organization",
+      ],
+    },
+    {
+      name: "Premium",
+      price: "Contact for price",
+      features: [
+        "Everything in Pro",
+        "Chat experience",
+        "Online reservation/payment flow",
+        "Future automation ready",
+      ],
+    },
+  ];

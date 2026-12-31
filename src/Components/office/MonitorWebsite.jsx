@@ -8,7 +8,7 @@ import OfficePortalEntry from './OfficePortalEntry';
 import MonitorBooking from './MonitorBooking';
 import MonitorAutomationDemo from './MonitorAutomationDemo';
 import MonitorBusinessDashboard from './MonitorBusinessDashboard';
-import {services,corporateAbout} from '../public/publicContent';
+import {services,corporateAbout,offers} from '../public/publicContent';
 import './MonitorWebsite.css';
 function revealSectionButton(button){
  const nav=button?.closest('nav');if(!nav)return;
@@ -23,7 +23,7 @@ function revealLabeledField(event){
   body.scrollTop=Math.max(0,group.offsetTop-4);
  }
 }
-const mainSections=[{name:'Home',icon:'home'},{name:'Services',icon:'services'},{name:'Work',icon:'work'},{name:'About',icon:'about'},{name:'Contact',icon:'contact'}];
+const mainSections=[{name:'Home',icon:'home'},{name:'Services',icon:'services'},{name:'Packages',icon:'calendar'},{name:'Work',icon:'work'},{name:'About',icon:'about'},{name:'Contact',icon:'contact'}];
 const categoryIcons=['web','systems','automation'];
 const bookingSection={name:'Booking',icon:'calendar'};
 const demoSection={name:'Demo',icon:'automation'};
@@ -31,12 +31,14 @@ const dashboardSection={name:'Dashboard',icon:'systems'};
 export default function MonitorWebsite({updateSession,monitor,session,width,onPhoneClick,onBookingClick,onDashboardClick,onAutomationClick,onShowroomClick}){
  const sections=monitor.id==='center'?[mainSections[0],dashboardSection,bookingSection,...mainSections.slice(1)]:monitor.id==='right'?[mainSections[0],demoSection,...mainSections.slice(1)]:mainSections;
  const shortcut=session.shelfDestination;
- const [section,setSection]=useState(shortcut?.section??session.section);
+ const [localSection,setLocalSection]=useState(shortcut?.section??session.section);
+ const section=shortcut?localSection:session.section;
  const [shortcutProject,setShortcutProject]=useState(shortcut?.project??session.project);
  const scroll=useRef(null),heading=useRef(null),positions=useRef(shortcut?{}:session.scroll),navigation=useRef(null),content=useRef(null);
+ useLayoutEffect(()=>{if(!shortcut)positions.current=session.scroll;},[shortcut,session.scroll]);
  useLayoutEffect(()=>{scroll.current.scrollTop=positions.current[section]||0;if(!session.tourPreview)heading.current?.focus({preventScroll:true});},[section,session.tourPreview]);
  useLayoutEffect(()=>{revealSectionButton(navigation.current?.querySelector('[aria-current="page"]'));},[section,width]);
- const select=name=>{if(!shortcut)updateSession({section:name});setSection(name);};
+ const select=name=>{if(shortcut)setLocalSection(name);else updateSession({section:name});};
  const book=()=>monitor.id==='center'?select('Booking'):onBookingClick();
  const categoryIndex=monitor.id==='left'?0:monitor.id==='center'?1:2;
  const category=services[categoryIndex];
@@ -58,7 +60,8 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
       <article className="monitor-premium-card monitor-feature-card"><span className="monitor-card-kicker">Digital systems for growing businesses</span><h3>{category.title}</h3><p>{category.description}</p><button className="monitor-primary-button" onClick={()=>select('Services')}>Explore services <MonitorIcon name="arrow"/></button></article>
       <div className="monitor-quick-actions"><button onClick={()=>select('Work')}><MonitorIcon name="work"/><span>Explore our work</span><MonitorIcon name="arrow"/></button><button onClick={()=>select('Contact')}><MonitorIcon name="contact"/><span>Start a conversation</span><MonitorIcon name="arrow"/></button></div>
      </>}
-     {section==='Services'&&<div className="monitor-card-list">{services.map((item,i)=><article className="monitor-premium-card" key={item.title}><div className="monitor-card-title"><span className="monitor-card-symbol"><MonitorIcon name={categoryIcons[i]}/></span><h3>{item.title}</h3></div><p>{item.description}</p><button className="monitor-text-button" onClick={()=>select('Contact')}>Contact NeoEvo <MonitorIcon name="arrow"/></button></article>)}</div>}
+     {section==='Services'&&<><button type="button" className="monitor-primary-button monitor-booking-cta" onClick={()=>select('Packages')}>View service packages <MonitorIcon name="arrow"/></button><div className="monitor-card-list">{services.map((item,i)=><article className="monitor-premium-card" key={item.title}><div className="monitor-card-title"><span className="monitor-card-symbol"><MonitorIcon name={categoryIcons[i]}/></span><h3>{item.title}</h3></div><p>{item.description}</p><button className="monitor-text-button" onClick={()=>select('Contact')}>Contact NeoEvo <MonitorIcon name="arrow"/></button></article>)}</div></>}
+     {section==='Packages'&&<div className="monitor-card-list">{offers.map(offer=><article className="monitor-premium-card" key={offer.name}><div className="monitor-card-title"><span className="monitor-card-symbol"><MonitorIcon name="services"/></span><h3>{offer.name}</h3></div><p>{offer.price}</p><ul className="monitor-package-features">{offer.features.map(feature=><li key={feature}><MonitorIcon name="check"/>{feature}</li>)}</ul><button type="button" className="monitor-primary-button" onClick={book}>Book consultation <MonitorIcon name="arrow"/></button></article>)}</div>}
      {section==='Work'&&<>
       <button type="button" className="monitor-primary-button monitor-booking-cta" onClick={onShowroomClick}><MonitorIcon name="work"/> Explore lounge showroom <MonitorIcon name="arrow"/></button>
       <ProjectSpotlight selected={shortcut?shortcutProject:session.project} onSelect={shortcut?setShortcutProject:project=>updateSession({project})}/>

@@ -1,32 +1,34 @@
 import {lazy,Suspense,useEffect,useState} from 'react';
 import {officeModel,clearOfficeProfile} from '../Components/office/officeAssets';
 import {supportsWebGL} from '../Components/office/webglSupport';
-import OfficeDestinationLinks from '../Components/office/OfficeDestinationLinks';
-import OfficePortalEntry from '../Components/office/OfficePortalEntry';
-import { AccessibleOfficeWork } from '../Components/office/ProjectSpotlight';
-import { AccessibleShelf } from '../Components/office/ShelfExplorer';
+import {savedAccessibleView,rememberOfficeMode} from '../Components/office/officeHomeRoute';
 import OfficeLoading from '../Components/office/OfficeLoading';
-import './OfficeEntry.css';
+
 const Office=lazy(()=>import('./Office'));
-const storedFlat=()=>{try{return new URLSearchParams(location.search).get('mode')==='2d'||sessionStorage.getItem('neoevo-office-view')==='2d';}catch{return false;}};
+const AccessibleHome=lazy(()=>import('./Home'));
+
 export default function OfficeEntry(props){
- const [flat,setFlat]=useState(storedFlat);
- const [available]=useState(supportsWebGL);
+ const [flat,setFlat]=useState(savedAccessibleView);
+ // Do not create even a probe WebGL context for an explicitly accessible visit.
+ const [available,setAvailable]=useState(()=>flat?null:supportsWebGL());
  useEffect(()=>{
   if(flat||!available)return;
-  // Discover the two largest approved assets while the renderer chunk loads.
   const links=['office-chair.glb','neoevo-large-plant.glb'].map(name=>{const link=document.createElement('link');link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=officeModel(name);document.head.appendChild(link);return link;});
   return()=>links.forEach(link=>link.remove());
  },[flat,available]);
+ useEffect(()=>{
+  const mode=new URLSearchParams(window.location.search).get('mode');
+  if(mode==='2d'||mode==='3d'){
+   try{sessionStorage.setItem('neoevo-office-view',mode);}catch{/* Optional storage. */}
+  }
+ },[]);
  useEffect(()=>()=>clearOfficeProfile(),[]);
- const toggle=()=>{const next=!flat;setFlat(next);try{sessionStorage.setItem('neoevo-office-view',next?'2d':'3d');}catch{/* Optional storage. */}};
- const fallback=<main className="office-entry" aria-label="Office loading and accessible navigation" style={{minHeight:'100dvh',padding:'32px',background:'#08121a',color:'#e7f1f6',fontFamily:'Arial,sans-serif'}}>
-  <h1>NeoEvo virtual headquarters</h1>
-  <p role="status">{flat?'Explore NeoEvo without the 3D view.':!available?'The 3D view is unavailable.':'Loading the office… Select accessible view to browse without 3D.'}</p>
-  {(flat||!available)&&<nav aria-label="Accessible public website destinations" style={{display:'flex',gap:24,flexWrap:'wrap',color:'#9de2ef',textDecoration:'underline'}}><OfficeDestinationLinks/></nav>}
-  {(flat||!available)&&<><OfficePortalEntry/><AccessibleOfficeWork/><AccessibleShelf/></>}
-  <p>Websites · Business Systems · AI Automations</p>
-  {available&&<button onClick={toggle} style={{padding:'12px 16px',marginTop:16,border:'1px solid #9de2ef',borderRadius:8}}>{flat?'View 3D office':'Use accessible view'}</button>}
- </main>;
- return flat||!available?fallback:<Suspense fallback={<OfficeLoading onAccessible={toggle}/>}><Office {...props} initialFlat={false} initialAvailable={available}/></Suspense>;
+ const enter=()=>{
+  rememberOfficeMode('3d');
+  setAvailable(supportsWebGL());
+  setFlat(false);
+ };
+ const accessible=()=>{rememberOfficeMode('2d');setFlat(true);};
+ if(flat||available===false)return <div data-render-mode="2d"><Suspense fallback={<main className="min-h-screen grid place-items-center text-white" role="status">Loading accessible NeoEvo website…</main>}><AccessibleHome onEnterOffice={enter} unavailable={available===false}/></Suspense></div>;
+ return <Suspense fallback={<OfficeLoading onAccessible={accessible}/>}><Office {...props} initialFlat={false} initialAvailable={available}/></Suspense>;
 }

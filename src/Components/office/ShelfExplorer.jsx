@@ -90,7 +90,7 @@ export function AccessibleShelf() {
             {destination === 'Services' && <ul>{services.map(service => (
               <li key={service.title}><strong>{service.title}</strong><p>{service.description}</p></li>
             ))}</ul>}
-            {destination === 'Contact' && <a href="/#contact">Contact NeoEvo</a>}
+            {destination === 'Contact' && <a href="#contact">Contact NeoEvo</a>}
           </section>)}
       {expanded && <div className="office-shelf-navigation"><button type="button" onClick={overview}>Return to overview</button></div>}
     </details>
