@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react';
+import {analytics} from '../analytics/analyticsClient';
 import emailjs from '@emailjs/browser';
 import {contactLinks} from './publicContent';
 export default function ContactForm({draft,onDraftChange,idPrefix='contact',embedded=false,onDraftReset,showActions=true}){
@@ -19,6 +20,7 @@ export default function ContactForm({draft,onDraftChange,idPrefix='contact',embe
         "GVcbG8IKCsgussbRL",
       );
 
+      analytics.track(embedded?'office':'accessible','conversion','message_sent');
       setSuccess(true);
       form.reset();
       onDraftReset?.();

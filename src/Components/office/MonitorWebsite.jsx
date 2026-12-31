@@ -1,4 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react';
+import {useAnalyticsSignal} from '../analytics/analyticsClient';
 import MonitorScrollbar from './MonitorScrollbar';
 import MonitorIcon from './MonitorIcon';
 import MonitorContactActions from './MonitorContactActions';
@@ -33,6 +34,8 @@ export default function MonitorWebsite({updateSession,monitor,session,width,onPh
  const shortcut=session.shelfDestination;
  const [localSection,setLocalSection]=useState(shortcut?.section??session.section);
  const section=shortcut?localSection:session.section;
+ useAnalyticsSignal('office','section',section.toLowerCase(),!session.tourPreview);
+ useAnalyticsSignal('office','intent',section==='Booking'?'booking':section==='Contact'?'contact':null,!session.tourPreview);
  const [shortcutProject,setShortcutProject]=useState(shortcut?.project??session.project);
  const scroll=useRef(null),heading=useRef(null),positions=useRef(shortcut?{}:session.scroll),navigation=useRef(null),content=useRef(null);
  useLayoutEffect(()=>{if(!shortcut)positions.current=session.scroll;},[shortcut,session.scroll]);
