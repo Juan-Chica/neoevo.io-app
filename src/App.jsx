@@ -19,6 +19,7 @@ import Tasks from "./pages/Dashboard/Tasks";
 import Kanban from "./pages/Dashboard/Kanban";
 import Calendar from "./pages/Dashboard/Calendar";
 import { lazy, Suspense } from "react";
+import OfficeLoading from "./Components/office/OfficeLoading";
 const Office=lazy(()=>import("./pages/OfficeEntry"));
 
 export default function App() {
@@ -56,7 +57,7 @@ export default function App() {
         </Route>
 
         <Route path="/login" element={<Login />} />
-        <Route path="/office" element={<Suspense fallback={<div role="status">Loading office…</div>}><Office /></Suspense>} />
+        <Route path="/office" element={<Suspense fallback={<OfficeLoading/>}><Office /></Suspense>} />
       </Routes>
     </BrowserRouter>
   );

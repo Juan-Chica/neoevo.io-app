@@ -1,0 +1,49 @@
+/* Consistent branded loading across the route, chunks and model preparation. */
+.office-loading-shell{box-sizing:border-box;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#183848 0%,#09151f 44%,#05090e 83%);color:#edf8fc;padding:16px;font-family:Arial,Helvetica,sans-serif}
+.office-loading-embedded{position:absolute;z-index:8;top:0;left:0;right:0;bottom:max(220px,var(--office-dock-reserve,0px));min-height:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#173544f5,#08121aeb 65%,#05090ef5)}
+.office-loading-card{box-sizing:border-box;width:min(100%,390px);padding:22px 25px;display:grid;gap:12px;text-align:left;background:#0b1e2aed;border:1px solid #426c80;border-radius:15px;box-shadow:0 14px 48px #0005}
+.office-loading-brand{display:flex;gap:11px;align-items:center;font-size:22px;font-weight:700;letter-spacing:.01em}
+.office-loading-brand img{width:48px;height:48px;border-radius:9px;background:#fff;object-fit:contain}
+.office-loading-card h2{font-size:21px;line-height:1.2;margin:0;color:#f0faff;letter-spacing:-.025em}
+.office-loading-meter{display:flex;align-items:center;gap:11px;min-height:14px}
+.office-loading-meter progress{flex:1;min-width:0;height:9px;appearance:none;accent-color:#6bd5ec;border:0;border-radius:8px;overflow:hidden;background:#254250}
+.office-loading-meter progress::-webkit-progress-bar{background:#254250;border-radius:8px}
+.office-loading-meter progress::-webkit-progress-value{background:#6bd5ec;border-radius:8px}
+.office-loading-meter progress::-moz-progress-bar{background:#6bd5ec;border-radius:8px}
+.office-loading-card p,.office-loading-meter span{font-size:13px;color:#a7c9d7;margin:0;line-height:1.4}
+.office-loading-access{background:#102d3c;color:#edfaff;border:1px solid #55869b;border-radius:8px;padding:10px;min-height:44px;font-size:13px;font-weight:600;cursor:pointer}
+.office-loading-access:focus-visible{outline:3px solid #b1eff9;outline-offset:3px}
+.office-experience[data-render-mode="3d"][data-tour-active] > :is(.office-canvas,.office-html-layer){bottom:max(220px,var(--office-dock-reserve,0px))}
+.office-graphics{position:relative;flex:none}
+.office-graphics summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid #435b69;border-radius:8px;background:#0b1722ee;color:#e7f1f6;font:600 12px/1.25 Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.office-graphics summary::-webkit-details-marker{display:none}
+.office-graphics summary:focus-visible,.office-graphics select:focus-visible{outline:3px solid #b1eff9;outline-offset:3px}
+.office-graphics[open] summary{background:#174457;border-color:#8bd5e5}
+.office-graphics-panel{position:absolute;right:0;top:calc(100% + 7px);z-index:41;display:grid;gap:9px;width:230px;max-width:calc(100vw - 32px);padding:13px;background:#0c1e2bec;border:1px solid #557d90;border-radius:10px;box-shadow:0 10px 30px #0009;color:#e8f5fb}
+.office-graphics-panel>label:not(.office-motion){font-size:12px;font-weight:600;color:#c9e6ef}
+.office-graphics select{width:100%;min-height:40px;font:inherit;font-size:13px;color:#e7f6fd;background:#162f3e;border:1px solid #527185;border-radius:6px;padding:5px 8px}
+.office-graphics-panel p{font-size:11px;line-height:1.4;color:#b0ccd8;margin:0}
+.office-graphics-panel .office-motion{min-height:36px;padding:4px;gap:7px;background:none}
+.office-graphics-panel .office-motion input{flex:none}
+@media(max-width:680px){
+ .office-experience[data-render-mode="3d"][data-tour-active] > :is(.office-canvas,.office-html-layer,.office-loading-embedded){bottom:max(260px,var(--office-dock-reserve,0px))}
+ .office-graphics summary{min-height:40px;padding:7px 10px}
+ .office-loading-card{padding:19px;gap:10px}
+ .office-loading-card h2{font-size:19px}
+}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .office-experience[data-render-mode="3d"][data-tour-active] > :is(.office-canvas,.office-html-layer,.office-loading-embedded){top:var(--office-compact-header);bottom:max(var(--office-compact-dock),var(--office-dock-reserve,0px))}
+ .office-loading-embedded{padding:8px}
+ .office-loading-card{padding:12px 17px;gap:7px}
+ .office-loading-brand img{width:34px;height:34px}
+ .office-loading-brand{font-size:17px}
+ .office-loading-card h2{font-size:17px}
+ .office-graphics summary{min-height:40px;padding:8px}
+ .office-graphics-panel{max-height:calc(100dvh - 65px);overflow:auto}
+}
+/* Keep a growing shelf detail/dock from covering the 3D controls, while retaining
+   the established canvas framing for ordinary monitor views. */
+.office-experience[data-render-mode="3d"] .office-access-panel{max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media(orientation:landscape) and (max-height:540px) and (pointer:coarse){
+ .office-experience[data-render-mode="3d"] .office-access-panel{max-height:44dvh}
+}

@@ -63,7 +63,7 @@ function createDisplayTexture() {
   return { texture, draw };
 }
 
-export default function ShowroomDisplay({ active, ready, project, preview, onOpen, onSelect, onBooking, onExit, portal }) {
+export default function ShowroomDisplay({ active, highlighted, ready, project, preview, onOpen, onSelect, onBooking, onExit, portal }) {
   const [hovered, setHovered] = useState(false);
   const { size, invalidate } = useThree();
   useCursor(hovered && !active);
@@ -98,7 +98,7 @@ export default function ShowroomDisplay({ active, ready, project, preview, onOpe
     event.stopPropagation();
     if (!active) onOpen();
   }, [active, onOpen]);
-  const accent = active ? '#b8effa' : hovered ? '#7de0f3' : '#396f84';
+  const accent = active ? '#b8effa' : (hovered||highlighted) ? '#7de0f3' : '#396f84';
 
   return <group position={SHOWROOM.position} rotation={[0, SHOWROOM.angle, 0]} name="Lounge portfolio display"
       onClick={open} onPointerOver={event => {event.stopPropagation();setHovered(true);}} onPointerOut={()=>setHovered(false)}>

@@ -21,6 +21,7 @@ export default function OfficeScene({ updateSession, sessions, interactionReady,
         rotation={[0, 0, 0]}
         scale={3}
         onClick={onShelfClick}
+        highlighted={highlightedMonitor==='shelf'}
         objects={shelfObjects}
       />
       <LargePlant 
