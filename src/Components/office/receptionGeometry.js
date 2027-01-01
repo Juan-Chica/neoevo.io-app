@@ -27,6 +27,7 @@ export function receptionDisplay(width,height,top=0) {
   const camera=receptionView(width/Math.max(1,height),{height,top});
   const distance=RECEPTION_CAMERA.position[2]-(RECEPTION.position[2]+RECEPTION.htmlSurface);
   const projected=RECEPTION.width*height/(2*Math.tan(camera.fov*Math.PI/360)*distance);
-  const logicalWidth=Math.max(320,Math.min(660,Math.round(projected)));
-  return {width:logicalWidth,height:logicalWidth*RECEPTION.height/RECEPTION.width,compact:projected<320||projected*RECEPTION.height/RECEPTION.width<270};
+  // The conversation needs room for its header, scrollable transcript and composer.
+ const logicalWidth=Math.max(320,Math.min(660,Math.round(projected)));
+  return {width:logicalWidth,height:logicalWidth*RECEPTION.height/RECEPTION.width,compact:projected<320||projected*RECEPTION.height/RECEPTION.width<385};
 }

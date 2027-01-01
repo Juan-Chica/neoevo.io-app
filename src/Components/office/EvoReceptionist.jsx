@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import EvoChat from './EvoChat';
 import MonitorIcon from './MonitorIcon';
 import { RECEPTION_TOPICS, receptionTopic } from './receptionist';
 import './EvoReceptionist.css';
@@ -7,7 +8,7 @@ function EvoMark() {
   return <span className="evo-mark" aria-hidden="true"><span/><span/><span/></span>;
 }
 
-export default function EvoReceptionist({topicId,onTopic,onNavigate,onExit,compact=false,width,height}) {
+export default function EvoReceptionist({topicId,onTopic,onNavigate,onExit,compact=false,width,height,chat}) {
   const heading=useRef(null);
   const content=useRef(null);
   const dialog=useRef(null);
@@ -21,7 +22,7 @@ export default function EvoReceptionist({topicId,onTopic,onNavigate,onExit,compa
   useLayoutEffect(()=>{
     if(content.current)content.current.scrollTop=0;
     heading.current?.focus({preventScroll:true});
-  },[topicId]);
+  },[topicId,chat.area]);
   const body=<section className="evo-screen" aria-label="EVO virtual receptionist"
     style={compact?undefined:{width,height}}
     onClick={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}
@@ -31,6 +32,11 @@ export default function EvoReceptionist({topicId,onTopic,onNavigate,onExit,compa
       <div className="evo-identity"><strong>EVO</strong><span>NeoEvo virtual receptionist</span></div>
       <button type="button" className="evo-close" onClick={onExit} aria-label="Leave reception">×</button>
     </header>
+    <nav className="evo-tabs" aria-label="Reception modes">
+      <button type="button" aria-pressed={chat.area==='chat'} onClick={()=>chat.setArea('chat')}><MonitorIcon name="message"/>{chat.language==='es'?'Conversación':'Conversation'}</button>
+      <button type="button" aria-pressed={chat.area==='guided'} onClick={()=>chat.setArea('guided')}><MonitorIcon name="services"/>Guided topics</button>
+    </nav>
+    {chat.area==='chat'?<EvoChat chat={chat} onNavigate={onNavigate} onGuided={()=>chat.setArea('guided')} headingRef={heading}/>:<>
     <div className="evo-content" ref={content}>
       {!topic?<><h2 ref={heading} tabIndex={-1}>Welcome. I’m EVO.</h2>
         <p className="evo-intro">How can I help you explore NeoEvo today?</p>
@@ -48,7 +54,7 @@ export default function EvoReceptionist({topicId,onTopic,onNavigate,onExit,compa
         </div>
       </>}
     </div>
-    <footer className="evo-screen-footer"><span className="evo-status-dot" aria-hidden="true"/> Guided assistant · preset responses</footer>
+    <footer className="evo-screen-footer"><span className="evo-status-dot" aria-hidden="true"/> Guided assistant · preset responses</footer></>}
   </section>;
   return compact?<dialog ref={dialog} className="evo-compact-dialog" aria-label="EVO virtual receptionist" onCancel={e=>{e.preventDefault();onExit();}}>{body}</dialog>:body;
 }
