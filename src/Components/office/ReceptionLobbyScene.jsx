@@ -12,7 +12,7 @@ export default function ReceptionLobbyScene({chatOpen,expression,journey,reduced
  const roomSource=useGLTF(LOBBY),robotSource=useGLTF(EVO);
  const room=useMemo(()=>clone(roomSource.scene),[roomSource.scene]);
  const robot=useMemo(()=>clone(robotSource.scene),[robotSource.scene]);
- const body=useRef(),elapsed=useRef(0),finished=useRef(false),current=useRef(null);
+ const body=useRef(),startedAt=useRef(null),finished=useRef(false),current=useRef(null);
  const {camera,size}=useThree();
  const {actions}=useAnimations(robotSource.animations,robot);
  const door=useMemo(()=>['Door_Left','Door_Right'].map(name=>{
@@ -31,13 +31,13 @@ export default function ReceptionLobbyScene({chatOpen,expression,journey,reduced
   if(reduced)action.setEffectiveWeight(1);
   current.current=action;
  },[actions,expression,reduced]);
- useEffect(()=>{if(!journey){elapsed.current=0;finished.current=false;}},[journey]);
+ useEffect(()=>{if(!journey){startedAt.current=null;finished.current=false;}},[journey]);
  useFrame((_,delta)=>{
-  const dt=Math.min(.08,delta);
+  const dt=Math.min(.25,delta);
   const smoothing=reduced?1:1-Math.exp(-4*dt);
   if(journey){
-   elapsed.current+=dt;
-   const p=guidePose(reduced?100:elapsed.current);
+   if(startedAt.current===null)startedAt.current=performance.now();
+   const p=guidePose(reduced?100:(performance.now()-startedAt.current)/1000);
    body.current.position.set(...p.position);
    body.current.rotation.y=MathUtils.lerp(body.current.rotation.y,p.yaw,Math.min(1,dt*9));
    left.object.position.setX(left.x-.84*p.door);right.object.position.setX(right.x+.84*p.door);
