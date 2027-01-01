@@ -1,4 +1,5 @@
 import { Vector3, CurvePath, LineCurve3, QuadraticBezierCurve3 } from 'three';
+import { RECEPTION_CAMERA, receptionView } from './receptionGeometry.js';
 import { SHOWROOM_CAMERA, showroomView } from './showroomGeometry.js';
 
 export const MONITORS = [
@@ -15,6 +16,7 @@ export const VIEWS = {
   shelf:{ position:[-2.5,3.2,2.5], target:[-3.2,2.8,-5.5], fov:48 },
   phone:{ position:[4.48,2.39,.25], target:[4.63,1.945,-1.02], fov:39 },
   showroom:SHOWROOM_CAMERA,
+  reception:RECEPTION_CAMERA,
 };
 export const CAMERA_BOUNDS = {min:[-3,2.4,-0.6],max:[4.6,4.8,5.8]};
 export const smootherStep = t => t*t*t*(t*(t*6-15)+10);
@@ -44,6 +46,7 @@ export function resolveView(id,aspect,viewport){
  if(id==='shelf')return aspect<.9?{...base,fov:65}:base;
  if(id==='phone')return aspect<.9?{...base,fov:54}:base;
  if(id==='showroom')return showroomView(aspect,viewport);
+ if(id==='reception')return receptionView(aspect,viewport);
  // Keep the center camera in front of the chair. Fit narrow screens by widening the lens.
  const position=aspect<.9&&id!=='center'?[base.position[0],2.9,.7]:base.position;
  const distance=new Vector3(...position).distanceTo(new Vector3(...base.target));

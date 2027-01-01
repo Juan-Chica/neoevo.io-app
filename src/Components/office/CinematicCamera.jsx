@@ -7,7 +7,7 @@ import { cameraProgress } from './renderQuality';
 export default function CinematicCamera({view,reducedMotion,onRest,onStart}) {
  const {camera,invalidate}=useThree();
  const {width,height,top}=useThree(state=>state.size);
- const canvasTop=view==='center'||view==='showroom'?top:0;
+ const canvasTop=['center','showroom','reception'].includes(view)?top:0;
  const look=useRef(new Vector3(...VIEWS.overview.target));
  const motion=useRef(null);
  useEffect(()=>{
