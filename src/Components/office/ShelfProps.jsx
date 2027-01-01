@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import { officeProfile } from './officeAssets';
 
 // Shelf-local coordinates. The existing cabinet and baked decor remain untouched.
@@ -29,6 +30,7 @@ function RoundPart({ position, radius, depth, segments, rotate, color }) {
 }
 
 export default function ShelfProps({ active, selected, onSelect }) {
+  const [hovered,setHovered]=useState(null);
   const segments = officeProfile() === 'mobile' ? 8 : 12;
   return (
     <>
@@ -49,11 +51,11 @@ export default function ShelfProps({ active, selected, onSelect }) {
       {active && targets.map(({ id, position, size }) => (
         <mesh key={id} name={`Shelf target ${id}`} position={position}
           onClick={event => { event.stopPropagation(); onSelect(id); }}
-          onPointerOver={event => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
-          onPointerOut={() => { document.body.style.cursor = 'default'; }}>
+          onPointerOver={event => { event.stopPropagation();setHovered(id);document.body.style.cursor = 'pointer'; }}
+          onPointerOut={() => {setHovered(null);document.body.style.cursor = 'default'; }}>
           <planeGeometry args={size} />
-          <meshBasicMaterial color="#8de7f6" transparent opacity={selected === id ? .25 : 0}
-            colorWrite={selected === id} depthWrite={false} />
+          <meshBasicMaterial color="#8de7f6" transparent opacity={selected === id ? .25 : hovered===id ? .14 : 0}
+            colorWrite={selected === id || hovered===id} depthWrite={false} />
         </mesh>
       ))}
     </>

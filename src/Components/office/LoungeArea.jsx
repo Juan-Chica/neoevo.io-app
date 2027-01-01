@@ -1,5 +1,6 @@
 import OfficeSofa from "./OfficeSofa";
 import NeoEvoCoffeeTable from "./NeoEvoCoffeeTable";
+import ShowroomDisplay from "./ShowroomDisplay";
 
 
 function Cushion({ position, rotation = [0, 0, 0], size = [1, 0.18, 0.88] }) {
@@ -27,8 +28,9 @@ function SmallPlant({ position = [0, 0, 0] }) {
   );
 }
 
-export default function LoungeArea() {
+export default function LoungeArea({ showroom }) {
   return (
+    <>
     <group position={[-6.15, 0, -1.1]} rotation={[0, Math.PI / 2, 0]}>
       <OfficeSofa position={[0, 0.7, 0.7]} rotation={[0, 0, 0]} scale={2} />
 
@@ -39,5 +41,7 @@ export default function LoungeArea() {
       />
 
     </group>
+    <ShowroomDisplay {...showroom} />
+    </>
   );
 }

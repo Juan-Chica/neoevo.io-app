@@ -1,7 +1,7 @@
 // Profile is fixed per office visit to avoid loading both sets during rotation/resizing.
 let profile;
 export function officeProfile(){
- if(!profile){const query=new URLSearchParams(window.location.search);profile=query.get('quality')==='high'?'desktop':query.get('quality')==='low'||window.innerWidth<700||window.matchMedia('(pointer: coarse)').matches?'mobile':'desktop';}
+ if(!profile){const query=new URLSearchParams(window.location.search);const constrained=navigator.connection?.saveData||(navigator.deviceMemory>0&&navigator.deviceMemory<=4);profile=query.get('quality')==='high'?'desktop':query.get('quality')==='low'||window.innerWidth<700||window.matchMedia('(pointer: coarse)').matches||constrained?'mobile':'desktop';}
  return profile;
 }
 export function clearOfficeProfile(){profile=undefined;}
@@ -10,6 +10,10 @@ export const MODEL_VARIANTS={
  'neoevo-coffee-table.glb':'balanced','neoevo-large-plant.glb':'balanced','neoevo-shelf.glb':'safe',
 };
 const versions={
+  "models/stage19-furniture/mobile/neoevo-coffee-table.glb": "4f514d8220dc",
+  "models/stage19-furniture/mobile/neoevo-large-plant.glb": "dd1ffaa2f399",
+  "models/stage19-furniture/mobile/office-chair.glb": "d5da952a8eb5",
+  "models/stage19-furniture/mobile/office-sofa.glb": "17c040461fa1",
   "models/stage9-furniture/desktop/office-desk.glb": "2fecea87cf5d",
   "models/stage9-furniture/desktop/neoevo-shelf.glb": "39dea2c77362",
   "models/stage9-furniture/mobile/office-desk.glb": "fcab4f983362",
@@ -33,8 +37,8 @@ export function officeModel(name) {
  if (original()) return '/models/' + name;
  const profile = officeProfile();
  if (furnitureModels.has(name)) return versioned('models/stage9-furniture/' + profile + '/' + name);
- const variant = profile === 'mobile' ? 'mobile' : MODEL_VARIANTS[name];
- return versioned('models/stage5/' + variant + '/' + name);
+ if (profile === 'mobile') return versioned('models/stage19-furniture/mobile/' + name);
+ return versioned('models/stage5/' + MODEL_VARIANTS[name] + '/' + name);
 }
 export function officeArchitecture(name){return original()?'/models/stage3/'+name+'.glb':versioned('models/stage5/'+name+'-merged.glb');}
 export function officeAssetUrls(){return [...Object.keys(MODEL_VARIANTS).map(officeModel),...['architecture','lighting-brand','glass'].map(officeArchitecture)];}

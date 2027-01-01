@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
+import {usePublicAnalytics,useAnalyticsSignal} from '../Components/analytics/analyticsClient';
+import AnalyticsPreference from '../Components/analytics/AnalyticsPreference';
 import ContactForm from "../Components/public/ContactForm";
-import {services,projects,contactLinks,corporateAbout} from "../Components/public/publicContent";
+import {services,projects,contactLinks,corporateAbout,offers} from "../Components/public/publicContent";
+import { accessibleSection, rememberOfficeMode } from "../Components/office/officeHomeRoute";
+import { AccessibleOfficeWork } from "../Components/office/ProjectSpotlight";
+import { AccessibleShelf } from "../Components/office/ShelfExplorer";
 import logo from "../assets/NeoEvo-logo-120.webp?no-inline";
 import logoLarge from "../assets/NeoEvo-logo-240.webp";
 import heroSmall from "../assets/neoevo-office-banner-1200.webp";
@@ -9,11 +14,16 @@ import hero from "../assets/neoevo-office-banner-1717.webp";
 const logoSrcSet = `${logo} 120w, ${logoLarge} 240w`;
 const projectImageSizes = "(min-width: 1280px) 344px, (min-width: 768px) calc(33.33vw - 82px), calc(100vw - 98px)";
 
-export default function HomePage() {
+export default function HomePage({ onEnterOffice, unavailable=false }) {
+  usePublicAnalytics('accessible');
+  const initialSection=accessibleSection(window.location.hash);
+  useAnalyticsSignal('accessible','section',initialSection==='offers'?'packages':initialSection);
+  useAnalyticsSignal('accessible','intent',initialSection==='contact'?'contact':null);
+  const enterOffice = event => { if (onEnterOffice) { event.preventDefault(); onEnterOffice(); } else { rememberOfficeMode('3d'); } };
   useEffect(() => {
     const revealSection = () => {
-      const id = window.location.hash.slice(1);
-      if (!['services', 'work', 'contact', 'about', 'offers'].includes(id)) return;
+      const id = accessibleSection(window.location.hash);
+      if (!id) return;
       const target = document.getElementById(id);
       target?.scrollIntoView({behavior: 'instant', block: 'start'});
       target?.focus({preventScroll: true});
@@ -26,39 +36,7 @@ export default function HomePage() {
 
 
 
-  const offers = [
-    {
-      name: "Starter",
-      price: "Contact for price",
-      features: [
-        "Modern website",
-        "Mobile-friendly design",
-        "Lead/contact setup",
-        "Fast delivery",
-      ],
-    },
-    {
-      name: "Pro",
-      price: "Contact for price",
-      featured: true,
-      features: [
-        "Everything in Starter",
-        "Login + dashboard demo",
-        "Inventory management flow",
-        "Lead organization",
-      ],
-    },
-    {
-      name: "Premium",
-      price: "Contact for price",
-      features: [
-        "Everything in Pro",
-        "Chat experience",
-        "Online reservation/payment flow",
-        "Future automation ready",
-      ],
-    },
-  ];
+
 
 
 
@@ -66,7 +44,7 @@ export default function HomePage() {
 
 
   return (
-    <div className="min-h-screen bg-white text-[#111827]">
+    <div className="accessible-home min-h-screen bg-white text-[#111827]">
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#080C12]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:gap-4">
           <div className="flex items-center gap-4">
@@ -131,6 +109,12 @@ export default function HomePage() {
           </button>
         </div>
       </header>
+      <div className="border-b border-[#28455a] bg-[#122534] text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
+        <span>{unavailable ? "3D is unavailable on this device. Browse NeoEvo in this accessible view." : "Accessible website view"}</span>
+        <AnalyticsPreference/>
+        {!unavailable && <a href="/?mode=3d" onClick={enterOffice} className="rounded-lg border border-[#8bd5e5] px-4 py-2 font-semibold text-[#c9f4ff] hover:bg-[#174457]">Enter 3D office →</a>}
+        {unavailable && onEnterOffice && <button type="button" onClick={onEnterOffice} className="rounded-lg border border-[#8bd5e5] px-4 py-2 font-semibold text-[#c9f4ff]">Retry 3D view</button>}
+      </div></div>
 
       {menuOpen && (
         <div className="fixed left-0 right-0 top-[96px] z-50 border-b border-gray-200 bg-white px-6 py-5 shadow-xl md:hidden">
@@ -345,8 +329,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <a
-            href="/office"
+          {!unavailable && <a
+            href="/?mode=3d" onClick={enterOffice}
             className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[#0A84FF]/25 bg-[#F8FAFC] px-5 py-4 transition hover:border-[#0A84FF] hover:bg-[#0A84FF]/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A84FF] sm:gap-6 sm:px-6"
           >
             <span>
@@ -356,7 +340,7 @@ export default function HomePage() {
               </span>
             </span>
             <span aria-hidden="true" className="text-xl text-[#0A84FF]">→</span>
-          </a>
+          </a>}
 
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {projects.map((project) => (
@@ -389,6 +373,7 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          <div className="mt-8 rounded-2xl border border-[#426d81] bg-[#0c1c27] p-5 text-white"><AccessibleOfficeWork/></div>
         </section>
 
         <section id="contact" tabIndex={-1} className="border-t border-gray-200 bg-white">
@@ -444,6 +429,7 @@ export default function HomePage() {
                 {corporateAbout}
               </p>
 
+              <div className="mt-6 rounded-xl border border-[#426d81] bg-[#0c1c27] p-4 text-white"><AccessibleShelf/></div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href={contactLinks.booking}
@@ -480,7 +466,7 @@ export default function HomePage() {
                   AI & Automation
                 </a>
 
-                <a href="/office" className="hover:text-[#0A84FF]">3D Office</a>
+                {!unavailable && <a href="/?mode=3d" onClick={enterOffice} className="hover:text-[#0A84FF]">3D Office</a>}
 
                 <a href="#work" className="hover:text-[#0A84FF]">
                   Dealer Solutions

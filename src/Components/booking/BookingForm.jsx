@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {analytics,usePublicAnalytics,useAnalyticsSignal} from '../analytics/analyticsClient';
+import AnalyticsPreference from '../analytics/AnalyticsPreference';
 import { supabase } from "../../lib/supabaseClient";
 
 export default function BookingForm() {
+  usePublicAnalytics('booking');
+  useAnalyticsSignal('booking','intent','booking');
   const [services, setServices] = useState([]);
   const [availability, setAvailability] = useState([]);
   const [availableTimes, setAvailableTimes] = useState([]);
@@ -196,6 +201,7 @@ export default function BookingForm() {
       return;
     }
 
+    analytics.track('booking','conversion','booking_saved');
     const selectedService = services.find(
       (service) => service.id === form.service_id,
     );
@@ -241,6 +247,8 @@ export default function BookingForm() {
   return (
     <div className="min-h-screen bg-[#071017] text-white px-6 py-20">
       <div className="max-w-2xl mx-auto">
+        <Link to="/" className="mb-5 inline-block text-sm font-semibold text-[#8bd5e5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">← Back to NeoEvo</Link>
+        <div className="mb-4"><AnalyticsPreference/></div>
         <h1 className="text-4xl font-bold mb-4">Book a Consultation</h1>
         <p className="text-gray-300 mb-8">
           Schedule a call with NeoEvo to discuss your website or digital system.
