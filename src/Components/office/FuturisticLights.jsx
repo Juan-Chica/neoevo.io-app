@@ -9,7 +9,7 @@ export default function FuturisticLights() {
       if (!node.isMesh || !node.material?.isMeshStandardMaterial) return;
       let ancestor = node.parent;
       while (ancestor) {
-        if (ancestor.name === 'Stage3Architecture') return;
+        if (ancestor.name === 'Stage3Architecture' || ancestor.name === 'EVO office guide') return;
         ancestor = ancestor.parent;
       }
       node.castShadow = true;

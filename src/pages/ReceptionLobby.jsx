@@ -14,13 +14,14 @@ export default function ReceptionLobby({chat,onEnter,onAccessible}){
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [compact,setCompact]=useState(()=>innerWidth<780||innerHeight<520);
  const meet=useRef(null),entered=useRef(false),lastReply=useRef(chat.messages.length);
- const finish=useCallback(destination=>{
+ const finish=useCallback((destination,skip=false)=>{
   if(entered.current)return;
-  entered.current=true;onEnter(destination);
+  entered.current=true;onEnter(destination,skip);
  },[onEnter]);
  const readyNow=useCallback(()=>setReady(true),[]);
  const enterNow=useCallback(()=>finish(journey?.destination??null),[finish,journey]);
- const fallback=useCallback(()=>finish(null),[finish]);
+ const skipWalk=()=>finish(journey?.destination??null,true);
+ const fallback=useCallback(()=>finish(null,true),[finish]);
  useEffect(()=>{
   const m=matchMedia('(prefers-reduced-motion: reduce)');
   const sync=()=>setReduced(m.matches),resize=()=>setCompact(innerWidth<780||innerHeight<520);
@@ -46,7 +47,7 @@ export default function ReceptionLobby({chat,onEnter,onAccessible}){
  const guide=destination=>{
   if(entered.current||journey)return;
   setChatOpen(false);setExpression('Guide');
-  if(reduced||!ready){finish(destination);return;}
+  if(reduced||!ready){finish(destination,true);return;}
   setJourney({destination});
  };
  const navigate=(id,action)=>{
@@ -71,7 +72,7 @@ export default function ReceptionLobby({chat,onEnter,onAccessible}){
    <EvoReceptionist chat={chat} topicId={topic} onTopic={id=>{setTopic(id);setExpression('Talk');}} onNavigate={navigate} onExit={close} compact={compact} width="100%" height="100%"/>
   </div>}
   {!chatOpen&&<section className="reception-arrival">
-   {journey?<><div><p className="reception-overline">YOUR VISIT</p><h1>Follow EVO</h1><p>Your receptionist is guiding you into the office.</p></div><button type="button" onClick={enterNow}>Skip walk →</button></>:<>
+   {journey?<><div><p className="reception-overline">YOUR VISIT</p><h1>Follow EVO</h1><p>Your receptionist is guiding you into the office.</p></div><button type="button" onClick={skipWalk}>Skip walk →</button></>:<>
     <div><p className="reception-overline">WELCOME TO NEOEVO</p><h1>Meet your digital receptionist.</h1><p>Talk to EVO, discover our services, or explore the office at your own pace.</p></div>
     <div className="reception-actions"><button ref={meet} type="button" className="reception-primary" disabled={!ready} onClick={open}>Meet EVO <span>→</span></button><button type="button" onClick={()=>guide(null)}>Explore the office</button></div>
    </>}

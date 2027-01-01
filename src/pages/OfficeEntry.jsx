@@ -34,5 +34,5 @@ export default function OfficeEntry(props){
  };
  const accessible=()=>{rememberOfficeMode('2d');setFlat(true);};
  if(flat||available===false)return <div data-render-mode="2d"><Suspense fallback={<main className="min-h-screen grid place-items-center text-white" role="status">Loading accessible NeoEvo website…</main>}><AccessibleHome onEnterOffice={enter} unavailable={available===false}/></Suspense></div>;
- return <Suspense fallback={<OfficeLoading onAccessible={accessible}/>}>{arrival.entered?<Office {...props} initialFlat={false} initialAvailable={available} initialDestination={arrival.destination} enteredFromLobby={arrival.fromLobby} sharedChat={chat}/>:<Lobby chat={chat} onEnter={destination=>setArrival({entered:true,destination,fromLobby:true})} onAccessible={accessible}/>}</Suspense>;
+ return <Suspense fallback={<OfficeLoading onAccessible={accessible}/>}>{arrival.entered?<Office {...props} initialFlat={false} initialAvailable={available} initialDestination={arrival.destination} enteredFromLobby={arrival.fromLobby} skipArrivalWalk={arrival.skip} sharedChat={chat}/>:<Lobby chat={chat} onEnter={(destination,skip)=>setArrival({entered:true,destination,fromLobby:true,skip})} onAccessible={accessible}/>}</Suspense>;
 }

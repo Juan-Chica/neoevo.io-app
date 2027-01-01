@@ -1,0 +1,66 @@
+import {useEffect,useMemo,useRef} from 'react';
+import {useFrame,useThree} from '@react-three/fiber';
+import {useGLTF,useAnimations} from '@react-three/drei';
+import {MathUtils,Vector3} from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {EVO_OFFICE_START,OFFICE_GUIDE_SPEED,officeGuidePose,officeGuideDuration} from './officeEvoJourney';
+const MODEL='/models/evo/evo-animated.glb';
+
+// Re-create the same animated character in the second scene. No global scene
+// mutation or shared skeleton bindings; the office remains demand-rendered.
+export default function OfficeEvoGuide({destination,active,reduced,ready,onArrival,onOpen}){
+ const source=useGLTF(MODEL);
+ const robot=useMemo(()=>{
+  const copy=clone(source.scene);
+  // Moving meshes must not leave a permanent shadow in the static shadow bake.
+  // Own their geometry/material: OfficeResourceLifetime disposes its scene.
+  copy.traverse(node=>{
+   if(!node.isMesh)return;
+   node.geometry=node.geometry.clone();
+   node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();
+   node.castShadow=false;node.receiveShadow=false;
+  });
+  return copy;
+ },[source.scene]);
+ const body=useRef(null),started=useRef(null),current=useRef(null),reported=useRef(false);
+ const {actions}=useAnimations(source.animations,robot);
+ const {invalidate,camera,size}=useThree();
+ const look=useRef(new Vector3(-.48,1.35,2.2));
+ useEffect(()=>{if(active&&ready)invalidate();},[active,ready,invalidate]);
+ useFrame((_,delta)=>{
+  if(!body.current||!ready)return;
+  if(active&&started.current===null)started.current=performance.now();
+  const duration=officeGuideDuration(destination);
+  const elapsed=active&&!reduced?(performance.now()-(started.current??performance.now()))/1000:duration;
+  const pose=officeGuidePose(destination,elapsed);
+  body.current.position.set(...pose.position);
+  if(reduced||!active)body.current.rotation.y=pose.yaw;
+  else {
+   const difference=pose.yaw-body.current.rotation.y;
+   body.current.rotation.y+=Math.atan2(Math.sin(difference),Math.cos(difference))*Math.min(1,delta*9);
+  }
+  if(active&&!reduced){
+   camera.position.set(0,4.05,5.65);
+   look.current.lerp(new Vector3(pose.position[0],1.2,pose.position[2]-.65),1-Math.exp(-6*Math.min(delta,.25)));
+   camera.lookAt(look.current);
+   const fov=size.width/size.height<.9?75:65;
+   camera.setFocalLength(.5*camera.getFilmHeight()/Math.tan(MathUtils.degToRad(fov)*.5));
+   camera.updateMatrixWorld();
+  }
+  const key=pose.walking?'Walk':'Idle';
+  const action=actions[key];
+  if(action&&current.current!==action){
+   current.current?.stop();
+   action.reset().setEffectiveTimeScale(pose.walking?OFFICE_GUIDE_SPEED/.569:0).play();
+   current.current=action;
+  }
+  if(active&&!pose.done)invalidate();
+  else if(active&&!reported.current){reported.current=true;onArrival();}
+ });
+ return <group ref={body} name="EVO office guide" position={EVO_OFFICE_START} rotation={[0,Math.PI,0]} onClick={e=>{e.stopPropagation();if(!active)onOpen();}}>
+  <primitive object={robot} dispose={null}/>
+  <mesh position={[0,.014,0]} rotation={[-Math.PI/2,0,0]} renderOrder={1} raycast={()=>null}>
+   <circleGeometry args={[.39,28]}/><meshBasicMaterial color="#020509" transparent opacity={.16} depthWrite={false}/>
+  </mesh>
+ </group>;
+}
