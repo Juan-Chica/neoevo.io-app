@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import AnalyticsPreference from '../analytics/AnalyticsPreference';
 import MonitorIcon from './MonitorIcon';
 
-export default function OfficeWelcome({ onTour, onExplore }) {
+export default function OfficeWelcome({ onTour, onExplore, onReception }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   useLayoutEffect(() => {
@@ -23,6 +23,7 @@ export default function OfficeWelcome({ onTour, onExplore }) {
         <button type="button" className="office-tour-primary" onClick={onTour}>
           <span>Take a guided tour</span><MonitorIcon name="arrow" />
         </button>
+        <button type="button" className="office-tour-secondary evo-welcome-action" onClick={onReception}>Meet EVO, your virtual receptionist</button>
         <button type="button" className="office-tour-secondary" onClick={onExplore}>Explore the office freely</button>
       </div>
       <p className="office-welcome-note">Six guided stops · explore at your own pace</p>
