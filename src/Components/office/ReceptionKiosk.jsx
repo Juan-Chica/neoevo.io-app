@@ -3,6 +3,7 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 import { useThree } from '@react-three/fiber';
 import { Html, RoundedBox, useCursor } from '@react-three/drei';
 import { RECEPTION, receptionDisplay } from './receptionGeometry';
+import useEvoConversation from './useEvoConversation';
 import EvoReceptionist from './EvoReceptionist';
 
 function idleTexture() {
@@ -25,6 +26,7 @@ function idleTexture() {
 
 export default function ReceptionKiosk({active,ready,highlighted,portal,onOpen,topicId,onTopic,onNavigate,onExit}) {
   const {size}=useThree();
+  const chat=useEvoConversation(active&&ready);
   const [hovered,setHovered]=useState(false);
   useCursor(hovered&&!active);
   const texture=useMemo(()=>idleTexture(),[]);
@@ -52,7 +54,7 @@ export default function ReceptionKiosk({active,ready,highlighted,portal,onOpen,t
     {active&&ready&&<Html portal={portal} transform={!display.compact} wrapperClass="neoevo-evo-portal"
       distanceFactor={display.compact?undefined:RECEPTION.width*400/display.width}
       position={[0,0,RECEPTION.htmlSurface]} style={{pointerEvents:'auto',...(display.compact?{}:{width:display.width,height:display.height})}}>
-      <EvoReceptionist topicId={topicId} onTopic={onTopic} onNavigate={onNavigate} onExit={onExit} compact={display.compact} width={display.width} height={display.height}/>
+      <EvoReceptionist chat={chat} topicId={topicId} onTopic={onTopic} onNavigate={onNavigate} onExit={onExit} compact={display.compact} width={display.width} height={display.height}/>
     </Html>}
   </group>;
 }
