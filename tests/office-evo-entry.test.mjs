@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {EVO_OFFICE_START,officeGuideRoute,officeGuidePose,officeGuideDuration} from '../src/Components/office/officeEvoJourney.js';
+import {EVO_OFFICE_START,OFFICE_EVO_SCALE,officeGuideRoute,officeGuidePose,officeGuideDuration} from '../src/Components/office/officeEvoJourney.js';
 import {RECEPTION_TOPICS,receptionDestination} from '../src/Components/office/receptionist.js';
 
 const views=['overview',...new Set(RECEPTION_TOPICS.map(topic=>receptionDestination(topic.id).view)),'phone','reception'];
@@ -25,7 +25,7 @@ test('the animated path avoids the measured desk, chair and coffee table footpri
   [-3.985,-1.317,-1.860,-.342],
   [-4.498,-1.903,-5.740,-5.086],
  ];
- const robotRadius=.38;
+ const robotRadius=.38*OFFICE_EVO_SCALE;
  for(const view of views){
   for(let t=0;t<officeGuideDuration(view);t+=.02){
    const [x,y,z]=officeGuidePose(view,t).position;

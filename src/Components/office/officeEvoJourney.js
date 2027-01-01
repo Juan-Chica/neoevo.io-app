@@ -12,6 +12,8 @@ const PARKING={
  shelf:[-1.30,0,-3.35],
  reception:[-.48,0,-2.8],
 };
+// Existing office furniture is larger than its lobby equivalents.
+export const OFFICE_EVO_SCALE=1.3;
 export const OFFICE_GUIDE_SPEED=1.05;
 const ARRIVAL_PAUSE=0.65;
 export function officeGuideRoute(view){

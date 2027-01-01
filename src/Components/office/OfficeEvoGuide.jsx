@@ -3,7 +3,7 @@ import {useFrame,useThree} from '@react-three/fiber';
 import {useGLTF,useAnimations} from '@react-three/drei';
 import {MathUtils,Vector3} from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {EVO_OFFICE_START,OFFICE_GUIDE_SPEED,officeGuidePose,officeGuideDuration} from './officeEvoJourney';
+import {EVO_OFFICE_START,OFFICE_EVO_SCALE,OFFICE_GUIDE_SPEED,officeGuidePose,officeGuideDuration} from './officeEvoJourney';
 const MODEL='/models/evo/evo-animated.glb';
 
 // Re-create the same animated character in the second scene. No global scene
@@ -58,9 +58,9 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
   else if(active&&!reported.current){reported.current=true;onArrival();}
  });
  return <group ref={body} name="EVO office guide" position={EVO_OFFICE_START} rotation={[0,Math.PI,0]} onClick={e=>{e.stopPropagation();if(!active)onOpen();}}>
-  <primitive object={robot} dispose={null}/>
+  <primitive object={robot} scale={OFFICE_EVO_SCALE} dispose={null}/>
   <mesh position={[0,.014,0]} rotation={[-Math.PI/2,0,0]} renderOrder={1} raycast={()=>null}>
-   <circleGeometry args={[.39,28]}/><meshBasicMaterial color="#020509" transparent opacity={.16} depthWrite={false}/>
+   <circleGeometry args={[.39*OFFICE_EVO_SCALE,28]}/><meshBasicMaterial color="#020509" transparent opacity={.16} depthWrite={false}/>
   </mesh>
  </group>;
 }
