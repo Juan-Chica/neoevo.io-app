@@ -35,8 +35,8 @@ function useReducedMotion(){
  useEffect(()=>{const q=window.matchMedia('(prefers-reduced-motion: reduce)');const update=e=>setReduced(e.matches);q.addEventListener('change',update);return()=>q.removeEventListener('change',update);},[]);
  return reduced;
 }
-export default function Office({diagnostics=false,benchmark=false,initialFlat,initialAvailable}){
- const [entry]=useState(()=>officeDestination(window.location.hash));
+export default function Office({diagnostics=false,benchmark=false,initialFlat,initialAvailable,initialDestination,enteredFromLobby,sharedChat}){
+ const [entry]=useState(()=>initialDestination||officeDestination(window.location.hash));
  const [sceneReady,setSceneReady]=useState(false);const sceneLoaded=useCallback(()=>setSceneReady(true),[]);
  const [sessions,setSessions]=useState(()=>createOfficeSessions(entry));
  const updateSession=useCallback((id,patch)=>setSessions(all=>updateOfficeSession(all,id,patch)),[]);
@@ -51,7 +51,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
  const [receptionTopic,setReceptionTopic]=useState(null);
  const [receptionJourney,setReceptionJourney]=useState(false);
  const receptionLaunchRef=useRef(null);
- const [welcomeSeen,setWelcomeSeen]=useState(()=>{try{return benchmark||diagnostics||Boolean(entry)||welcomeWasSeen(window.sessionStorage);}catch{return benchmark||diagnostics||Boolean(entry);}});
+ const [welcomeSeen,setWelcomeSeen]=useState(()=>{try{return benchmark||diagnostics||enteredFromLobby||Boolean(entry)||welcomeWasSeen(window.sessionStorage);}catch{return benchmark||diagnostics||enteredFromLobby||Boolean(entry);}});
  const tourLaunchRef=useRef(null),returnTourFocus=useRef(false);
  const dismissWelcome=useCallback(()=>{
   setWelcomeSeen(true);
@@ -309,7 +309,7 @@ export default function Office({diagnostics=false,benchmark=false,initialFlat,in
       onCreated={({gl})=>{gl.domElement.tabIndex=-1;gl.domElement.setAttribute('aria-label','NeoEvo 3D office. Use the monitor navigation, Phone, Showroom, Meet EVO and Explore shelf buttons for keyboard access.');}}>
      <OfficeContextLifetime onUnavailable={unavailable} />
      <color attach="background" args={['#05070A']} />
-     <Suspense fallback={null}><OfficeScene reception={{active:view==='reception'&&!tourStep,ready:sceneReady&&!moving,highlighted:focus==='reception'||hover==='reception',onOpen:openReception,topicId:receptionTopic,onTopic:setReceptionTopic,onNavigate:navigateFromReception,onExit:exitReception}} sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onDashboardClick={openDashboard} onAutomationClick={openAutomation} onShowroomClick={openShowroom} showroom={{active:view==='showroom',highlighted:focus==='showroom'||hover==='showroom',ready:!moving,project:tourStep?.view==='showroom'?null:showroomProject,preview:Boolean(tourStep),onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} phoneTourPreview={tourStep?.view==='phone'} shelfObjects={shelfVisited||tourStep?.view==='shelf'?{active:shelfReady||shelfPreviewReady,selected:shelfPreviewReady?'logo':shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={tourStep?.view||focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
+     <Suspense fallback={null}><OfficeScene reception={{sharedChat,active:view==='reception'&&!tourStep,ready:sceneReady&&!moving,highlighted:focus==='reception'||hover==='reception',onOpen:openReception,topicId:receptionTopic,onTopic:setReceptionTopic,onNavigate:navigateFromReception,onExit:exitReception}} sessions={sceneSessions} updateSession={updateSession} interactionReady={!moving} onDeskClick={()=>go('center')} onMonitorClick={go} onShelfClick={openShelf} onPhoneClick={openPhone} onBookingClick={openBooking} onDashboardClick={openDashboard} onAutomationClick={openAutomation} onShowroomClick={openShowroom} showroom={{active:view==='showroom',highlighted:focus==='showroom'||hover==='showroom',ready:!moving,project:tourStep?.view==='showroom'?null:showroomProject,preview:Boolean(tourStep),onOpen:openShowroom,onSelect:setShowroomProject,onBooking:openBooking,onExit:reset,portal:htmlLayer}} onPhoneCall={callNeoEvo} phoneActive={view==='phone'} phoneTourPreview={tourStep?.view==='phone'} shelfObjects={shelfVisited||tourStep?.view==='shelf'?{active:shelfReady||shelfPreviewReady,selected:shelfPreviewReady?'logo':shelfItem,onSelect:setShelfItem}:null} selectedMonitor={selected?.id} highlightedMonitor={tourStep?.view||focus||hover} onMonitorHover={setHover} htmlPortal={htmlLayer} onReady={sceneLoaded} /></Suspense>
      <AdaptiveQuality moving={moving} enabled={qualityMode==='auto'} dpr={dpr} onReduce={reduceQuality} />
      <CinematicCamera view={view} reducedMotion={reduced||!sceneReady} onRest={rest} onStart={motionStarted} />
      {diagnostics&&<OfficeDiagnostics sceneReady={sceneReady} />}

@@ -24,9 +24,10 @@ function idleTexture() {
   const texture=new CanvasTexture(canvas);texture.colorSpace=SRGBColorSpace;return texture;
 }
 
-export default function ReceptionKiosk({active,ready,highlighted,portal,onOpen,topicId,onTopic,onNavigate,onExit}) {
+export default function ReceptionKiosk({active,ready,highlighted,portal,onOpen,topicId,onTopic,onNavigate,onExit,sharedChat}) {
   const {size}=useThree();
-  const chat=useEvoConversation(active&&ready);
+  const localChat=useEvoConversation(!sharedChat&&active&&ready);
+  const chat=sharedChat||localChat;
   const [hovered,setHovered]=useState(false);
   useCursor(hovered&&!active);
   const texture=useMemo(()=>idleTexture(),[]);
