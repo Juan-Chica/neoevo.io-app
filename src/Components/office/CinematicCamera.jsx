@@ -4,7 +4,7 @@ import { Vector3, MathUtils } from 'three';
 import { VIEWS, resolveView, cameraPath, smootherStep } from './officeNavigation';
 import { cameraProgress } from './renderQuality';
 
-export default function CinematicCamera({view,reducedMotion,onRest,onStart,paused=false}) {
+export default function CinematicCamera({view,reducedMotion,onRest,onStart,paused=false,evoPosition,receptionCompact}) {
  const {camera,invalidate}=useThree();
  const {width,height,top}=useThree(state=>state.size);
  const canvasTop=['center','showroom','reception'].includes(view)?top:0;
@@ -13,7 +13,7 @@ export default function CinematicCamera({view,reducedMotion,onRest,onStart,pause
  const wasPaused=useRef(false);
  useEffect(()=>{
   if(paused){motion.current=null;wasPaused.current=true;return;}
-  const destination=resolveView(view,width/height,{height,top:canvasTop});
+  const destination=resolveView(view,width/height,{height,width,top:canvasTop,evoPosition,compact:receptionCompact});
   if(wasPaused.current){
    const distance=camera.position.distanceTo(new Vector3(...destination.target));
    look.current.copy(camera.getWorldDirection(new Vector3()).multiplyScalar(Math.max(1,distance)).add(camera.position));
@@ -23,7 +23,7 @@ export default function CinematicCamera({view,reducedMotion,onRest,onStart,pause
   motion.current={path,startedAt:null,duration:(reducedMotion||camera.position.distanceTo(new Vector3(...destination.position))<1e-5)?0:MathUtils.clamp(path.getLength()/5,1.25,2.8),from:look.current.clone(),to:new Vector3(...destination.target),fov:camera.fov,destination};
   if(motion.current.duration>0)onStart?.();
   invalidate();
- },[camera,view,reducedMotion,width,height,canvasTop,onStart,invalidate,paused]);
+ },[camera,view,reducedMotion,width,height,canvasTop,onStart,invalidate,paused,evoPosition,receptionCompact]);
  useFrame(()=>{
   const m=motion.current;if(!m)return;
   // Clock time rather than capped frame deltas keeps slower devices from

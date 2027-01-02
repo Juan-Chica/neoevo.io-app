@@ -8,7 +8,7 @@ const MODEL='/models/evo/evo-animated.glb';
 
 // Re-create the same animated character in the second scene. No global scene
 // mutation or shared skeleton bindings; the office remains demand-rendered.
-export default function OfficeEvoGuide({destination,active,reduced,ready,onArrival,onOpen}){
+export default function OfficeEvoGuide({destination,active,reduced,ready,onArrival,onOpen,conversationActive=false,pending=false,replyCount=0,topic=null}){
  const source=useGLTF(MODEL);
  const robot=useMemo(()=>{
   const copy=clone(source.scene);
@@ -25,8 +25,15 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
  const body=useRef(null),started=useRef(null),current=useRef(null),reported=useRef(false);
  const {actions}=useAnimations(source.animations,robot);
  const {invalidate,camera,size}=useThree();
+ const expression=useRef({key:"Idle",until:0,active:false,replyCount:0,topic:null});
  const look=useRef(new Vector3(-.48,OFFICE_EVO_HEIGHT*.5,2.2));
  useEffect(()=>{if(active&&ready)invalidate();},[active,ready,invalidate]);
+ useEffect(()=>{
+  const before=expression.current;
+  const key=!conversationActive||reduced?'Idle':pending?'Think':replyCount>before.replyCount||topic!==before.topic?'Talk':!before.active?'Greeting':'Idle';
+  expression.current={key,until:key==='Think'?Infinity:performance.now()+(key==='Greeting'?2900:3900),active:conversationActive,replyCount,topic};
+  invalidate();
+ },[conversationActive,pending,replyCount,topic,reduced,invalidate]);
  useFrame((_,delta)=>{
   if(!body.current||!ready)return;
   if(active&&started.current===null)started.current=performance.now();
@@ -47,15 +54,16 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
    camera.setFocalLength(.5*camera.getFilmHeight()/Math.tan(MathUtils.degToRad(fov)*.5));
    camera.updateMatrixWorld();
   }
-  const key=pose.walking?'Walk':'Idle';
+  const speaking=conversationActive&&!reduced&&performance.now()<expression.current.until;
+  const key=pose.walking?'Walk':speaking?expression.current.key:'Idle';
   const action=actions[key];
   if(action&&current.current!==action){
    current.current?.stop();
-   action.reset().setEffectiveTimeScale(pose.walking?OFFICE_GUIDE_SPEED/(.569*OFFICE_EVO_SCALE):0).play();
+   action.reset().setEffectiveTimeScale(pose.walking?OFFICE_GUIDE_SPEED/(.569*OFFICE_EVO_SCALE):key==='Idle'?0:1).play();
    current.current=action;
   }
-  if(active&&!pose.done)invalidate();
-  else if(active&&!reported.current){reported.current=true;onArrival();}
+  if(active&&!pose.done||speaking&&key!=='Idle')invalidate();
+  if(active&&pose.done&&!reported.current){reported.current=true;onArrival();}
  });
  return <group ref={body} name="EVO office guide" position={EVO_OFFICE_START} rotation={[0,Math.PI,0]} onClick={e=>{e.stopPropagation();if(!active)onOpen();}}>
   <primitive object={robot} scale={OFFICE_EVO_SCALE} dispose={null}/>
