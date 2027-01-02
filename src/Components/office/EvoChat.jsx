@@ -5,6 +5,9 @@ import {EVO_LIMITS,evoAction} from './evoProtocol';
 const COPY={
   en:{
     heading:'Talk to EVO',greeting:'Hi, I’m EVO. Tell me about your business, or ask about NeoEvo’s services.',
+    local:'Local AI · PC-0 · Qwen3',
+    localPrivacy:'Messages go to PC-0 through your SSH tunnel. Avoid sensitive details.',
+    offline:'Could not reach PC-0. Check Ollama and the SSH tunnel, then retry.',
     demo:'Practice mode — sample replies, not connected to AI.',
     live:'AI assistant · powered by OpenAI',
     checking:'Checking the AI connection…',
@@ -28,6 +31,9 @@ const COPY={
   },
   es:{
     heading:'Habla con EVO',greeting:'Hola, soy EVO. Cuéntame sobre tu negocio o pregunta por los servicios de NeoEvo.',
+    local:'IA local · PC-0 · Qwen3',
+    localPrivacy:'Los mensajes van a PC-0 por el túnel SSH. Evita datos sensibles.',
+    offline:'No se pudo conectar con PC-0. Revisa Ollama y el túnel SSH e inténtalo de nuevo.',
     demo:'Modo de práctica — respuestas de ejemplo, sin conexión a IA.',
     live:'Asistente de IA · con tecnología de OpenAI',
     checking:'Comprobando la conexión de IA…',
@@ -54,7 +60,7 @@ const COPY={
 export default function EvoChat({chat,onNavigate,onGuided,headingRef}){
   const scroll=useRef(null),input=useRef(null);
   const copy=COPY[chat.language];
-  const ready=chat.mode==='demo'||chat.mode==='live';
+  const ready=chat.mode==='local'||chat.mode==='demo'||chat.mode==='live';
   const full=chat.messages.length>=EVO_LIMITS.conversation*2;
   useLayoutEffect(()=>{if(scroll.current)scroll.current.scrollTop=scroll.current.scrollHeight;},[chat.messages,chat.pending,chat.error]);
   const actions=message=>message.actions?.map(id=>{
@@ -88,7 +94,7 @@ export default function EvoChat({chat,onNavigate,onGuided,headingRef}){
         {message.role==='assistant'&&message.actions?.length>0&&<div className="evo-chat-actions">{actions(message)}</div>}
       </div>)}
       {chat.pending&&<><div className="evo-chat-bubble evo-chat-user"><span className="evo-answer-name">{chat.language==='es'?'Tú':'You'}</span><p>{chat.pending.text}</p></div><p className="evo-thinking" role="status">{copy.thinking}</p></>}
-      {chat.error&&<p className="evo-chat-error" role="alert">{copy.errors[chat.error]||copy.errors.upstream}</p>}
+      {chat.error&&<p className="evo-chat-error" role="alert">{chat.mode==='local'&&chat.error==='upstream'?copy.offline:copy.errors[chat.error]||copy.errors.upstream}</p>}
       {full&&<p className="evo-chat-error">{copy.errors.conversation}</p>}
     </div>
     {ready&&<form className="evo-composer" lang={chat.language} onSubmit={e=>{e.preventDefault();chat.send();}}>
@@ -97,7 +103,7 @@ export default function EvoChat({chat,onNavigate,onGuided,headingRef}){
         <input id="evo-question" ref={input} value={chat.draft} onChange={e=>chat.changeDraft(e.target.value)} maxLength={EVO_LIMITS.question} placeholder={copy.placeholder} autoComplete="off" disabled={Boolean(chat.pending)||full} aria-describedby="evo-privacy"/>
         <button type="submit" className="evo-primary" disabled={!chat.draft.trim()||Boolean(chat.pending)||full}>{copy.send}<MonitorIcon name="arrow"/></button>
       </div>
-      <p id="evo-privacy">{chat.mode==='live'?copy.privacy:copy.samplePrivacy}</p>
+      <p id="evo-privacy">{chat.mode==='local'?copy.localPrivacy:chat.mode==='live'?copy.privacy:copy.samplePrivacy}</p>
     </form>}
   </>;
 }

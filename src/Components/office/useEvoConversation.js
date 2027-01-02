@@ -3,9 +3,9 @@ import { EVO_LIMITS,makeEvoRequest,validateEvoReply } from './evoProtocol';
 import { practiceReply } from './evoPractice';
 
 function initialMode(){
-  return ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)?'demo':'checking';
+  return !import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)?'demo':'checking';
 }
-const modes=['live','demo','guided'];
+const modes=import.meta.env.DEV?['local']:['live','demo','guided'];
 
 export default function useEvoConversation(active){
   const [mode,setMode]=useState(initialMode);
@@ -28,7 +28,7 @@ export default function useEvoConversation(active){
   useEffect(()=>()=>{inFlight.current?.abort();inFlight.current=null;},[]);
 
   const send=async()=>{
-    if(inFlight.current||pending||!['live','demo'].includes(mode))return;
+    if(inFlight.current||pending||!['local','live','demo'].includes(mode))return;
     if(messages.length>=EVO_LIMITS.conversation*2){setError('conversation');return;}
     const question=draft.trim();
     if(!question)return;
@@ -48,7 +48,7 @@ export default function useEvoConversation(active){
     const controller=new AbortController();
     inFlight.current=controller;
     setPending(user);
-    const timer=setTimeout(()=>controller.abort(),22000);
+    const timer=setTimeout(()=>controller.abort(),mode==='local'?65000:22000);
     try{
       const response=await fetch('/api/evo-chat',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -62,7 +62,7 @@ export default function useEvoConversation(active){
         if(data.error==='disabled')setMode('guided');
         return;
       }
-      const reply=data.mode==='live'&&validateEvoReply(data.reply);
+      const reply=data.mode===mode&&validateEvoReply(data.reply);
       if(!reply){setError('reply');return;}
       append(reply);
     }catch{if(inFlight.current===controller)setError('upstream');}

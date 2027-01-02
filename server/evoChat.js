@@ -6,7 +6,7 @@ import {EVO_KNOWLEDGE} from './evoKnowledge.js';
 const OPENAI_URL='https://api.openai.com/v1/responses';
 const DEFAULT_MODEL='gpt-6-luna';
 const REVIEW_BRANCH='feature/phase22b-evo-ai';
-const SCHEMA={
+export const SCHEMA={
   type:'object',additionalProperties:false,required:['text','language','actions'],
   properties:{
     text:{type:'string'},
@@ -53,7 +53,7 @@ function response(status,body,extra={}){
   return Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
 }
 
-async function readBoundedJson(request){
+export async function readBoundedJson(request){
   const length=Number(request.headers.get('content-length'));
   if(Number.isFinite(length)&&length>EVO_LIMITS.bodyBytes)return {error:'size'};
   if(!request.body)return {error:'invalid'};
