@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
 import {RECEPTION_TOPICS,receptionTopic,receptionDestination} from '../src/Components/office/receptionist.js';
-import {RECEPTION,receptionDisplay} from '../src/Components/office/receptionGeometry.js';
+import {receptionDisplay} from '../src/Components/office/receptionGeometry.js';
+import {OFFICE_EVO_HEIGHT,OFFICE_EVO_SCALE,officeGuideRoute} from '../src/Components/office/officeEvoJourney.js';
 import {VIEWS,resolveView,cameraPath} from '../src/Components/office/officeNavigation.js';
 import {createOfficeSessions,updateOfficeSession} from '../src/Components/office/officeSessions.js';
 import {allowedEvent} from '../src/Components/analytics/analyticsModel.js';
@@ -61,23 +62,25 @@ const sizes=[
   {width:360,height:250,top:0},
   {width:844,height:232,top:52},
 ];
-test('the reception camera fits the frame and uses a native dialog when the projected screen is too small',()=>{
+test('the reception camera frames EVO at every parking position and reserves conversation panel space',()=>{
   for(const size of sizes){
     const aspect=size.width/size.height;
-    const view=resolveView('reception',aspect,size);
-    const camera=new PerspectiveCamera(view.fov,aspect,.05,60);
-    camera.position.set(...view.position);camera.lookAt(new Vector3(...view.target));camera.updateMatrixWorld();
-    for(const h of [-RECEPTION.frameHeight/2,RECEPTION.frameHeight/2])for(const w of [-RECEPTION.frameWidth/2,RECEPTION.frameWidth/2]){
-      const point=new Vector3(RECEPTION.position[0]+w,RECEPTION.position[1]+h,RECEPTION.position[2]+RECEPTION.surface).project(camera);
-      assert.ok(Math.abs(point.x)<.94&&Math.abs(point.y)<.94&&point.z<1&&point.z>-1,JSON.stringify({size,point}));
+    const compact=receptionDisplay(size.width,size.height+220).compact;
+    for(const target of ['overview','left','center','right','phone','showroom','shelf','reception']){
+      const park=officeGuideRoute(target).at(-1);
+      const view=resolveView('reception',aspect,{...size,evoPosition:park,compact});
+      const camera=new PerspectiveCamera(view.fov,aspect,.05,60);
+      camera.position.set(...view.position);camera.lookAt(new Vector3(...view.target));camera.updateMatrixWorld();
+      for(const h of [0,OFFICE_EVO_HEIGHT])for(const w of [-.38*OFFICE_EVO_SCALE,.38*OFFICE_EVO_SCALE])for(const depth of [-.35,.35]){
+        const point=new Vector3(park[0]+w,h,park[2]+depth).project(camera);
+        assert.ok(Math.abs(point.x)<.98&&Math.abs(point.y)<.98&&point.z<1&&point.z>-1,JSON.stringify({target,size,point}));
+        if(!compact)assert.ok(point.x>-.28,'EVO must remain clear of the left chat panel');
+      }
     }
-    const display=receptionDisplay(size.width,size.height,size.top);
-    assert.ok(display.width>=320&&display.width<=660);
-    assert.ok(Number.isFinite(display.height));
   }
-  assert.equal(receptionDisplay(1440,680).compact,false);
-  assert.equal(receptionDisplay(360,250).compact,true);
-  assert.equal(receptionDisplay(844,232,52).compact,true);
+  assert.equal(receptionDisplay(1440,900).compact,false);
+  assert.equal(receptionDisplay(360,800).compact,true);
+  assert.equal(receptionDisplay(844,540).compact,true);
 });
 test('camera rails connect reception to every existing destination',()=>{
   for(const view of Object.values(VIEWS)){

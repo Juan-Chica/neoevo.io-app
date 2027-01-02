@@ -61,3 +61,8 @@
 @media(max-height:430px){.evo-compact-dialog .evo-tabs{padding:3px 9px}.evo-compact-dialog .evo-tabs button{min-height:29px}.evo-compact-dialog .evo-chat-toolbar{padding:4px 9px 2px}.evo-compact-dialog .evo-composer{padding:5px 9px}.evo-compact-dialog .evo-composer input,.evo-compact-dialog .evo-composer button{min-height:34px}.evo-compact-dialog .evo-composer label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 
 @media(max-height:430px){.evo-compact-dialog{overflow-y:auto}.evo-compact-dialog .evo-screen{min-height:340px}.evo-compact-dialog .evo-chat-scroll{min-height:72px}}
+
+/* EVO's conversation is now part of meeting the animated character, not a kiosk. */
+.office-evo-chat{position:absolute;z-index:21;top:90px;bottom:max(232px,var(--office-dock-reserve,0px));left:28px;width:min(440px,35vw);max-height:640px;border-radius:14px;box-shadow:0 18px 60px #0008}
+.office-evo-chat .evo-screen{border-radius:14px}
+@media(max-width:899px),(max-height:699px){.office-evo-chat{position:static;width:auto;max-height:none;box-shadow:none}}
