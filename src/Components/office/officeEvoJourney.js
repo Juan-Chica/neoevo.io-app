@@ -13,7 +13,9 @@ const PARKING={
  reception:[-.48,0,-2.8],
 };
 // Existing office furniture is larger than its lobby equivalents.
-export const OFFICE_EVO_SCALE=1.3;
+// EVO is 1.85 m at source scale; the oversized office monitor/chair reach ~3 m.
+export const OFFICE_EVO_SCALE=1.8;
+export const OFFICE_EVO_HEIGHT=1.85*OFFICE_EVO_SCALE;
 export const OFFICE_GUIDE_SPEED=1.05;
 const ARRIVAL_PAUSE=0.65;
 export function officeGuideRoute(view){

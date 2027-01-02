@@ -3,7 +3,7 @@ import {useFrame,useThree} from '@react-three/fiber';
 import {useGLTF,useAnimations} from '@react-three/drei';
 import {MathUtils,Vector3} from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {EVO_OFFICE_START,OFFICE_EVO_SCALE,OFFICE_GUIDE_SPEED,officeGuidePose,officeGuideDuration} from './officeEvoJourney';
+import {EVO_OFFICE_START,OFFICE_EVO_SCALE,OFFICE_EVO_HEIGHT,OFFICE_GUIDE_SPEED,officeGuidePose,officeGuideDuration} from './officeEvoJourney';
 const MODEL='/models/evo/evo-animated.glb';
 
 // Re-create the same animated character in the second scene. No global scene
@@ -25,7 +25,7 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
  const body=useRef(null),started=useRef(null),current=useRef(null),reported=useRef(false);
  const {actions}=useAnimations(source.animations,robot);
  const {invalidate,camera,size}=useThree();
- const look=useRef(new Vector3(-.48,1.35,2.2));
+ const look=useRef(new Vector3(-.48,OFFICE_EVO_HEIGHT*.5,2.2));
  useEffect(()=>{if(active&&ready)invalidate();},[active,ready,invalidate]);
  useFrame((_,delta)=>{
   if(!body.current||!ready)return;
@@ -41,7 +41,7 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
   }
   if(active&&!reduced){
    camera.position.set(0,4.05,5.65);
-   look.current.lerp(new Vector3(pose.position[0],1.2,pose.position[2]-.65),1-Math.exp(-6*Math.min(delta,.25)));
+   look.current.lerp(new Vector3(pose.position[0],OFFICE_EVO_HEIGHT*.5,pose.position[2]-.65),1-Math.exp(-6*Math.min(delta,.25)));
    camera.lookAt(look.current);
    const fov=size.width/size.height<.9?75:65;
    camera.setFocalLength(.5*camera.getFilmHeight()/Math.tan(MathUtils.degToRad(fov)*.5));
@@ -51,7 +51,7 @@ export default function OfficeEvoGuide({destination,active,reduced,ready,onArriv
   const action=actions[key];
   if(action&&current.current!==action){
    current.current?.stop();
-   action.reset().setEffectiveTimeScale(pose.walking?OFFICE_GUIDE_SPEED/.569:0).play();
+   action.reset().setEffectiveTimeScale(pose.walking?OFFICE_GUIDE_SPEED/(.569*OFFICE_EVO_SCALE):0).play();
    current.current=action;
   }
   if(active&&!pose.done)invalidate();
